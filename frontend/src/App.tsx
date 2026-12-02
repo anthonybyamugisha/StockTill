@@ -14,6 +14,9 @@ import { ShiftsPage } from './features/shifts/pages/ShiftsPage';
 import { ReportsPage } from './features/reports/pages/ReportsPage';
 import { UsersPage } from './features/users/pages/UsersPage';
 import { SettingsPage } from './features/settings/pages/SettingsPage';
+import { PricingPage } from './features/subscriptions/pages/PricingPage';
+import { CheckoutPage } from './features/subscriptions/pages/CheckoutPage';
+import { SubscriptionPage } from './features/subscriptions/pages/SubscriptionPage';
 import { AuditLogPage } from './features/audit/pages/AuditLogPage';
 import { Toaster } from './shared/ui/Toaster';
 import { InstallAppPrompt } from './shared/pwa/InstallAppPrompt';
@@ -73,6 +76,30 @@ function AppRoutes() {
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route
+            path="/pricing"
+            element={
+              <Protected roles={['admin']}>
+                <PricingPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/subscription"
+            element={
+              <Protected roles={['admin']}>
+                <SubscriptionPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/subscription/checkout"
+            element={
+              <Protected roles={['admin']}>
+                <CheckoutPage />
+              </Protected>
+            }
+          />
           <Route path="/audit-log" element={<AuditLogPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
