@@ -5,6 +5,7 @@ import { Cart } from '../components/Cart';
 import { ProductGrid } from '../components/ProductGrid';
 import { PaymentModal } from '../components/PaymentModal';
 import { BarcodeCameraModal } from '../components/BarcodeCameraModal';
+import { ManualEntryModal, type ManualEntryProduct } from '../components/ManualEntryModal';
 import { Card } from '../../../shared/ui/Card';
 import { useBarcodeScanner } from '../hooks/useBarcodeScanner';
 import { listAvailableProducts, lookupProductByBarcode, ProductLookup } from '../api/pos';
@@ -46,6 +47,7 @@ export function POSPage() {
   const [showPayment, setShowPayment] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
+  const [showManual, setShowManual] = useState(false);
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
 
   const voiceProducts = useMemo<VoicePosProduct[]>(
@@ -113,7 +115,40 @@ export function POSPage() {
     [addItems],
   );
 
-  useBarcodeScanner({ onScan: handleScan, enabled: !showPayment && !showCamera && !showVoice });
+  const handleManualAdd = useCallback(
+    (product: ManualEntryProduct, quantity: number): boolean => {
+      const available = getAvailable(product.id);
+      const inCart = items.find((item) => item.product_id === product.id)?.quantity ?? 0;
+      const remaining = Math.max(available - inCart, 0);
+      if (quantity < 1 || quantity > remaining) {
+        setFeedback({
+          type: 'error',
+          message:
+            remaining === 0
+              ? `${product.name} has no stock left for this sale`
+              : `Only ${remaining} of ${product.name} available for this sale`,
+        });
+        return false;
+      }
+      addItems([
+        {
+          product_id: product.id,
+          name: product.name,
+          quantity,
+          unit_price: product.selling_price,
+          unit_cost: product.buying_cost,
+        },
+      ]);
+      setFeedback({ type: 'success', message: `Added ${quantity} × ${product.name}` });
+      return true;
+    },
+    [addItems, getAvailable, items],
+  );
+
+  useBarcodeScanner({
+    onScan: handleScan,
+    enabled: !showPayment && !showCamera && !showVoice && !showManual,
+  });
 
   const addProduct = useCallback(
     (product: ProductLookup) => {
@@ -177,9 +212,9 @@ export function POSPage() {
           )}
           <ProductGrid onSelect={addProduct} onScan={handleScan} />
           <p className="mt-3 text-xs text-surface-400">
-            Tap a product to add it, scan a barcode, or add several items at once with voice entry.
+            Tap a product, scan a barcode, speak the items, or add them manually.
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setShowCamera(true)}
@@ -207,6 +242,27 @@ export function POSPage() {
                 />
               </svg>
               Voice entry
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowManual(true)}
+              className="btn-secondary w-full"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zM19.5 14.25v4.125A2.625 2.625 0 0116.875 21H5.625A2.625 2.625 0 013 18.375V7.125A2.625 2.625 0 015.625 4.5h4.125"
+                />
+              </svg>
+              Manual entry
             </button>
           </div>
         </Card>
@@ -293,6 +349,14 @@ export function POSPage() {
         existingQuantities={cartQuantities}
         onClose={() => setShowVoice(false)}
         onConfirm={handleVoiceConfirm}
+      />
+
+      <ManualEntryModal
+        isOpen={showManual}
+        products={voiceProducts}
+        existingQuantities={cartQuantities}
+        onClose={() => setShowManual(false)}
+        onAdd={handleManualAdd}
       />
     </div>
   );

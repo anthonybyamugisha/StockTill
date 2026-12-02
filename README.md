@@ -308,7 +308,10 @@ system**:
    cashier can scan without focusing a field. Any standard 1D or 2D model works out of the box.
 2. **Camera**. "Scan with camera" decodes via the browser's native `BarcodeDetector` API (Chrome
    and Edge; other browsers show a helpful message). No extra dependency is installed.
-3. **Manual entry**. Type six or more characters into the search box and press Enter.
+3. **Manual entry**. Use **Manual entry** on the cashier screen to search by name,
+   SKU or barcode, choose a quantity, and add the product. Typing six or more
+   characters into the search box and pressing Enter also adds a barcode
+   directly.
 
 `frontend/src/features/pos/lib/barcodeBuffer.ts` is a small, framework-free buffer that tells a
 scanner burst apart from human typing using minimum length, average key interval and an idle reset.
