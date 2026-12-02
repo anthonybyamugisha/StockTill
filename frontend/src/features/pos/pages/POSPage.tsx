@@ -212,16 +212,9 @@ export function POSPage() {
           )}
           <ProductGrid onSelect={addProduct} onScan={handleScan} />
           <p className="mt-3 text-xs text-surface-400">
-            Tap a product, scan a barcode, speak the items, or add them manually.
+            Speak the items, add them manually, tap a product, or scan a barcode.
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => setShowCamera(true)}
-              className="btn-secondary w-full"
-            >
-              Scan with camera
-            </button>
             <button
               type="button"
               onClick={() => setShowVoice(true)}
@@ -263,6 +256,13 @@ export function POSPage() {
                 />
               </svg>
               Manual entry
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCamera(true)}
+              className="btn-secondary w-full"
+            >
+              Scan with camera
             </button>
           </div>
         </Card>
