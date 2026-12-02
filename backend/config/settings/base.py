@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from config.settings.db_url import POSTGRES_SCHEMES, clean_database_url, database_url_scheme
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret-key")
@@ -75,13 +77,28 @@ DATABASES: dict[str, Any] = {
     }
 }
 
-if os.environ.get("DATABASE_URL"):
+DATABASE_URL = clean_database_url(os.environ.get("DATABASE_URL"))
+if DATABASE_URL:
     import dj_database_url
+    from django.core.exceptions import ImproperlyConfigured
+
+    scheme = database_url_scheme(DATABASE_URL)
+    if scheme not in POSTGRES_SCHEMES:
+        # Never echo the value: it contains the database password.
+        raise ImproperlyConfigured(
+            "DATABASE_URL is not a valid PostgreSQL URL "
+            f"(detected scheme: {scheme!r}). It must start with "
+            "postgres:// or postgresql://.\n"
+            "On Render, open the database's Connections page, copy the "
+            "'Internal Database URL', and paste only that into DATABASE_URL. "
+            "Do not paste the 'PSQL Command', surrounding quotes, a "
+            "'DATABASE_URL=' prefix, or text from an expired database."
+        )
 
     DATABASES["default"] = dj_database_url.parse(
-        os.environ["DATABASE_URL"],
+        DATABASE_URL,
         conn_max_age=600,
-        ssl_require=os.environ["DATABASE_URL"].startswith(("postgres", "postgresql")),
+        ssl_require=scheme in {"postgres", "postgresql"},
     )
 
 AUTH_PASSWORD_VALIDATORS = [

@@ -543,6 +543,24 @@ docker compose run --rm backend python manage.py migrate
 ./deploy/restore.sh <file.sql>  # restore
 ```
 
+## Replacing the production database
+
+If the managed PostgreSQL database is replaced (for example, an expired Render
+database), the web service must be pointed at the new one:
+
+1. Open the new database in Render → **Connections** and copy the **Internal
+   Database URL**. It starts with `postgresql://` or `postgres://`.
+2. Open the web service → **Environment** → `DATABASE_URL` and paste only that
+   URL. Do not paste the **PSQL Command**, surrounding quotes, a
+   `DATABASE_URL=` prefix, or a value from the expired database.
+3. If the service is managed by `render.yaml`, update the `fromDatabase.name`
+   entry (and the matching `databases[].name`) to the new database's name.
+4. Choose **Clear build cache & deploy**.
+
+A malformed value now fails immediately with a readable message instead of
+`dj_database_url.UnknownSchemeError`, and harmless copy/paste wrappers such as
+quotes or a `psql "..."` prefix are stripped automatically.
+
 # License
 
 Released for the competition submission; contact the author for reuse.
