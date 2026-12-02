@@ -1,16 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/hooks/useAuth';
-import { getIcon } from './Sidebar';
-
-// The most-used screens get a permanent slot at the bottom on phones.
-// Everything else stays in the hamburger navigation.
-const mobileNavigation = [
-  { name: 'POS', path: '/pos', icon: 'pos', roles: ['admin', 'manager', 'cashier'] },
-  { name: 'Dashboard', path: '/', icon: 'dashboard', roles: ['admin', 'manager', 'cashier'] },
-  { name: 'Purchasing', path: '/purchasing', icon: 'purchasing', roles: ['admin', 'manager'] },
-  { name: 'Inventory', path: '/inventory', icon: 'inventory', roles: ['admin', 'manager'] },
-  { name: 'Sales', path: '/sales', icon: 'sales', roles: ['admin', 'manager', 'cashier'] },
-];
+import { getIcon, mobileNavigation } from './navigation';
 
 export function MobileTabBar() {
   const { user } = useAuth();
