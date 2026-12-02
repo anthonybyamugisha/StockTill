@@ -16,7 +16,7 @@ const navigation = [
   { name: 'Audit Log', path: '/audit-log', icon: 'audit', roles: ['admin'] },
 ];
 
-function getIcon(icon: string) {
+export function getIcon(icon: string) {
   const icons: Record<string, JSX.Element> = {
     dashboard: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
