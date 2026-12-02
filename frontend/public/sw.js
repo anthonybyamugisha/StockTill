@@ -1,4 +1,4 @@
-const CACHE = 'stocktill-v1';
+const CACHE = 'stocktill-v2';
 const APP_SHELL = [
   '/',
   '/index.html',

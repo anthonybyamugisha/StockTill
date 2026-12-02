@@ -16,6 +16,7 @@ import { UsersPage } from './features/users/pages/UsersPage';
 import { SettingsPage } from './features/settings/pages/SettingsPage';
 import { AuditLogPage } from './features/audit/pages/AuditLogPage';
 import { Toaster } from './shared/ui/Toaster';
+import { InstallAppPrompt } from './shared/pwa/InstallAppPrompt';
 
 function Protected({ children, roles }: { children: React.ReactNode; roles?: string[] }) {
   const { user, isLoading } = useAuth();
@@ -48,6 +49,7 @@ function AppRoutes() {
   return (
     <>
       <Toaster />
+      <InstallAppPrompt />
       <Routes>
         <Route path="/login" element={user ? <Navigate to={homePathFor(user)} replace /> : <LoginPage />} />
         <Route
