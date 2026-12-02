@@ -1,21 +1,21 @@
 import { useState, useCallback } from 'react';
 import { CartItem, CartDiscountType } from '../api/pos';
 import { discountAmount, lineGross, roundMoney } from '../lib/discounts';
+import { mergeCartItems } from '../lib/cartItems';
 
 export function useCart() {
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const addItem = useCallback((item: CartItem) => {
-    setItems((prev) => {
-      const existing = prev.find((i) => i.product_id === item.product_id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product_id === item.product_id ? { ...i, quantity: i.quantity + 1 } : i,
-        );
-      }
-      return [...prev, { ...item, quantity: 1 }];
-    });
+  const addItems = useCallback((incoming: CartItem[]) => {
+    setItems((prev) => mergeCartItems(prev, incoming));
   }, []);
+
+  const addItem = useCallback(
+    (item: CartItem) => {
+      addItems([item]);
+    },
+    [addItems],
+  );
 
   const removeItem = useCallback((productId: string) => {
     setItems((prev) => prev.filter((i) => i.product_id !== productId));
@@ -70,6 +70,7 @@ export function useCart() {
   return {
     items,
     addItem,
+    addItems,
     removeItem,
     updateQuantity,
     updateDiscount,

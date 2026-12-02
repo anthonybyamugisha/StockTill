@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useCart } from '../hooks/useCart';
 import { Cart } from '../components/Cart';
@@ -7,21 +7,26 @@ import { PaymentModal } from '../components/PaymentModal';
 import { BarcodeCameraModal } from '../components/BarcodeCameraModal';
 import { Card } from '../../../shared/ui/Card';
 import { useBarcodeScanner } from '../hooks/useBarcodeScanner';
-import { lookupProductByBarcode, ProductLookup } from '../api/pos';
+import { listAvailableProducts, lookupProductByBarcode, ProductLookup } from '../api/pos';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { getSettings } from '../../settings/api/settings';
 import { discountPercent } from '../lib/discounts';
 import { useStockByProduct } from '../hooks/useStock';
+import { VoiceReviewModal } from '../voice/VoiceReviewModal';
+import type { ConfirmedLine } from '../voice/reviewLines';
 
 interface ScanFeedback {
   type: 'success' | 'error';
   message: string;
 }
 
+type VoicePosProduct = ProductLookup & { stock: number };
+
 export function POSPage() {
   const {
     items,
     addItem,
+    addItems,
     removeItem,
     updateQuantity,
     updateDiscount,
@@ -32,11 +37,25 @@ export function POSPage() {
     total,
   } = useCart();
   const { user } = useAuth();
-  const { getAvailable } = useStockByProduct();
+  const { getAvailable, stockById } = useStockByProduct();
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: getSettings });
+  const { data: posProducts = [] } = useQuery({
+    queryKey: ['pos-products'],
+    queryFn: () => listAvailableProducts(),
+  });
   const [showPayment, setShowPayment] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
+  const [showVoice, setShowVoice] = useState(false);
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
+
+  const voiceProducts = useMemo<VoicePosProduct[]>(
+    () => posProducts.map((product) => ({ ...product, stock: stockById.get(product.id) ?? 0 })),
+    [posProducts, stockById],
+  );
+  const cartQuantities = useMemo(
+    () => Object.fromEntries(items.map((item) => [item.product_id, item.quantity])),
+    [items],
+  );
 
   const cashierLimit =
     user?.role === 'cashier' && settings
@@ -74,7 +93,27 @@ export function POSPage() {
     [addItem, getAvailable, items],
   );
 
-  useBarcodeScanner({ onScan: handleScan });
+  const handleVoiceConfirm = useCallback(
+    (confirmed: ConfirmedLine<VoicePosProduct>[]) => {
+      addItems(
+        confirmed.map(({ product, quantity }) => ({
+          product_id: product.id,
+          name: product.name,
+          quantity,
+          unit_price: product.selling_price,
+          unit_cost: product.buying_cost,
+        })),
+      );
+      const units = confirmed.reduce((sum, line) => sum + line.quantity, 0);
+      setFeedback({
+        type: 'success',
+        message: `Added ${units} unit${units === 1 ? '' : 's'} from voice entry`,
+      });
+    },
+    [addItems],
+  );
+
+  useBarcodeScanner({ onScan: handleScan, enabled: !showPayment && !showCamera && !showVoice });
 
   const addProduct = useCallback(
     (product: ProductLookup) => {
@@ -138,15 +177,38 @@ export function POSPage() {
           )}
           <ProductGrid onSelect={addProduct} onScan={handleScan} />
           <p className="mt-3 text-xs text-surface-400">
-            Tap a product to add it, or scan a barcode with a USB/Bluetooth scanner or the camera.
+            Tap a product to add it, scan a barcode, or add several items at once with voice entry.
           </p>
-          <button
-            type="button"
-            onClick={() => setShowCamera(true)}
-            className="btn-secondary mt-3 w-full"
-          >
-            Scan with camera
-          </button>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setShowCamera(true)}
+              className="btn-secondary w-full"
+            >
+              Scan with camera
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowVoice(true)}
+              className="btn-secondary w-full"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 18.75a6.75 6.75 0 006.75-6.75M12 18.75V21m0-2.25a6.75 6.75 0 01-6.75-6.75M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"
+                />
+              </svg>
+              Voice entry
+            </button>
+          </div>
         </Card>
       </div>
 
@@ -223,6 +285,14 @@ export function POSPage() {
         isOpen={showCamera}
         onClose={() => setShowCamera(false)}
         onDetected={handleScan}
+      />
+
+      <VoiceReviewModal
+        isOpen={showVoice}
+        products={voiceProducts}
+        existingQuantities={cartQuantities}
+        onClose={() => setShowVoice(false)}
+        onConfirm={handleVoiceConfirm}
       />
     </div>
   );
