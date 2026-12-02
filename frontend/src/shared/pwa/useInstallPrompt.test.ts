@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  captureInstallPrompt,
+  clearCapturedInstallPrompt,
   detectInstallPlatform,
+  getCapturedInstallPrompt,
+  INSTALL_COMPLETE_KEY,
   INSTALL_COOLDOWN_MS,
   isDismissedRecently,
   isMobileInstallTarget,
@@ -112,5 +116,43 @@ describe('shouldOfferInstall', () => {
         dismissedAt: base.now - INSTALL_COOLDOWN_MS - 1,
       }),
     ).toBe(true);
+  });
+});
+
+type MockInstallEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+};
+
+function installEvent(): MockInstallEvent {
+  const event = new Event('beforeinstallprompt') as MockInstallEvent;
+  event.prompt = vi.fn().mockResolvedValue(undefined);
+  event.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'android' });
+  return event;
+}
+
+describe('install prompt capture', () => {
+  afterEach(() => {
+    clearCapturedInstallPrompt();
+    localStorage.clear();
+  });
+
+  it('keeps a beforeinstallprompt event so the Install button can use it', () => {
+    captureInstallPrompt();
+    const event = installEvent();
+
+    window.dispatchEvent(event);
+
+    expect(getCapturedInstallPrompt()).toBe(event);
+  });
+
+  it('clears the event once the app is installed', () => {
+    captureInstallPrompt();
+    window.dispatchEvent(installEvent());
+
+    window.dispatchEvent(new Event('appinstalled'));
+
+    expect(getCapturedInstallPrompt()).toBeNull();
+    expect(localStorage.getItem(INSTALL_COMPLETE_KEY)).toBe('1');
   });
 });

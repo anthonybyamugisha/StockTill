@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { useInstallPrompt, type InstallPlatform } from './useInstallPrompt';
@@ -36,33 +37,29 @@ function MenuIcon() {
   );
 }
 
+function Step({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-600">
+        {number}
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
 function IosSteps() {
   return (
     <ol className="mt-3 space-y-3 text-sm text-surface-600">
-      <li className="flex gap-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-600">
-          1
-        </span>
-        <span>
-          Tap the Share button <ShareIcon /> in Safari&apos;s toolbar.
-        </span>
-      </li>
-      <li className="flex gap-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-600">
-          2
-        </span>
-        <span>
-          Scroll down and tap <strong>Add to Home Screen</strong>.
-        </span>
-      </li>
-      <li className="flex gap-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-600">
-          3
-        </span>
-        <span>
-          Tap <strong>Add</strong>. StockTill will appear on your home screen like an app.
-        </span>
-      </li>
+      <Step number={1}>
+        Tap the Share button <ShareIcon /> in Safari&apos;s toolbar.
+      </Step>
+      <Step number={2}>
+        Scroll down and tap <strong>Add to Home Screen</strong>.
+      </Step>
+      <Step number={3}>
+        Tap <strong>Add</strong>. StockTill will appear on your home screen like an app.
+      </Step>
     </ol>
   );
 }
@@ -76,7 +73,15 @@ function GenericSteps() {
   );
 }
 
-function Content({ platform }: { platform: InstallPlatform }) {
+function Content({
+  platform,
+  canPrompt,
+  installUnavailable,
+}: {
+  platform: InstallPlatform;
+  canPrompt: boolean;
+  installUnavailable: boolean;
+}) {
   return (
     <div className="text-sm text-surface-600">
       <div className="flex items-center gap-3">
@@ -90,13 +95,34 @@ function Content({ platform }: { platform: InstallPlatform }) {
           screen, without opening a browser first.
         </p>
       </div>
-      {platform === 'ios' ? <IosSteps /> : <GenericSteps />}
+      {canPrompt ? (
+        <p className="mt-3 text-sm text-surface-500">
+          Tap <strong>Install app</strong> below, then confirm the prompt from your browser.
+        </p>
+      ) : platform === 'ios' ? (
+        <IosSteps />
+      ) : (
+        <GenericSteps />
+      )}
+      {installUnavailable && !canPrompt && (
+        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          The install dialog did not open. Open Chrome&apos;s menu <MenuIcon /> and choose{' '}
+          <strong>Install app</strong> or <strong>Add to Home screen</strong>. If you do not see
+          it, reload this page once and try again.
+        </p>
+      )}
     </div>
   );
 }
 
 export function InstallAppPrompt() {
   const { isOpen, platform, canPrompt, install, dismiss } = useInstallPrompt();
+  const [installUnavailable, setInstallUnavailable] = useState(false);
+
+  async function handleInstall() {
+    const started = await install();
+    setInstallUnavailable(!started);
+  }
 
   return (
     <Modal
@@ -106,24 +132,28 @@ export function InstallAppPrompt() {
       size="sm"
       footer={
         <>
-          {canPrompt && (
-            <Button variant="secondary" type="button" onClick={dismiss}>
-              Not now
-            </Button>
-          )}
-          {canPrompt ? (
-            <Button variant="primary" type="button" onClick={() => void install()}>
-              Install app
-            </Button>
-          ) : (
+          {platform === 'ios' ? (
             <Button variant="primary" type="button" onClick={dismiss}>
               Got it
             </Button>
+          ) : (
+            <>
+              <Button variant="secondary" type="button" onClick={dismiss}>
+                Not now
+              </Button>
+              <Button variant="primary" type="button" onClick={() => void handleInstall()}>
+                Install app
+              </Button>
+            </>
           )}
         </>
       }
     >
-      <Content platform={platform} />
+      <Content
+        platform={platform}
+        canPrompt={canPrompt}
+        installUnavailable={installUnavailable}
+      />
     </Modal>
   );
 }

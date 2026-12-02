@@ -6,8 +6,12 @@ import App from './App';
 import { AuthProvider } from './features/auth/AuthContext';
 import { syncPendingSales } from './features/pos/offline/saleSync';
 import { registerServiceWorker } from './shared/pwa/registerServiceWorker';
+import { captureInstallPrompt } from './shared/pwa/useInstallPrompt';
 import './index.css';
 
+// Chrome fires `beforeinstallprompt` only once; attach the listener before React
+// mounts so the event is never missed while the session is being restored.
+captureInstallPrompt();
 registerServiceWorker();
 void syncPendingSales();
 

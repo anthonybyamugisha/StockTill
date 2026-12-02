@@ -6,6 +6,23 @@
     <link rel="icon" type="image/png" href="/src/logo_image.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Chrome fires beforeinstallprompt only once. Capture it before the app
+      // bundle loads so the Install button can actually trigger the prompt.
+      window.__stocktillDeferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.__stocktillDeferredInstallPrompt = event;
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__stocktillDeferredInstallPrompt = null;
+        try {
+          localStorage.setItem('stocktill.install-prompt.installed', '1');
+        } catch (error) {
+          // Storage may be unavailable; the app still works.
+        }
+      });
+    </script>
     <meta name="theme-color" content="#1e293b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
