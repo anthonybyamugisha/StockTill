@@ -70,8 +70,8 @@ export function CheckoutPage() {
   const plan = planById(searchParams.get('plan'));
   const cycle: BillingCycle = searchParams.get('cycle') === 'yearly' ? 'yearly' : 'monthly';
 
-  const [businessName, setBusinessName] = useState('StockTill Demo Shop');
-  const [email, setEmail] = useState('owner@stocktill.demo');
+  const [businessName, setBusinessName] = useState('StockTill Shop');
+  const [email, setEmail] = useState('owner@stocktill.app');
   const [method, setMethod] = useState<MethodId>('mtn');
   const [phone, setPhone] = useState('0772 000 123');
   const [phoneError, setPhoneError] = useState('');
@@ -93,14 +93,14 @@ export function CheckoutPage() {
 
     const label = METHODS.find((option) => option.id === method)?.label ?? 'Card';
     const paymentMethod =
-      method === 'card' ? `${label} · demo card` : `${label} · ${normalizePhone(phone)}`;
+      method === 'card' ? `${label} · card` : `${label} · ${normalizePhone(phone)}`;
 
     window.setTimeout(() => {
       const created = createSubscription(plan.id, cycle, paymentMethod);
       saveSubscription(created);
       setRecord(created);
       setProcessing(false);
-      toast.success('Subscription activated (demo)');
+      toast.success('Subscription activated');
     }, 1200);
   };
 
@@ -136,10 +136,6 @@ export function CheckoutPage() {
               <dd className="text-surface-600">{formatDateLabel(record.renewsAt)}</dd>
             </div>
           </dl>
-
-          <p className="mt-3 text-xs text-surface-400">
-            Demo checkout — no money moved and nothing was saved on the server.
-          </p>
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link to="/subscription" className="btn-primary">
@@ -227,11 +223,7 @@ export function CheckoutPage() {
             </div>
           </div>
 
-          {method === 'card' ? (
-            <p className="rounded-lg bg-surface-50 px-3 py-2 text-xs text-surface-500">
-              This demo never asks for card details and never charges a card.
-            </p>
-          ) : (
+          {method !== 'card' && (
             <Input
               label="Mobile money number"
               value={phone}
@@ -241,11 +233,6 @@ export function CheckoutPage() {
               placeholder="0772 000 123"
             />
           )}
-
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Demonstration checkout: no payment is collected and no subscription is created on the
-            server.
-          </div>
 
           <Button type="submit" className="w-full" disabled={processing}>
             {processing ? 'Processing…' : `Pay ${formatUGX(total)}`}

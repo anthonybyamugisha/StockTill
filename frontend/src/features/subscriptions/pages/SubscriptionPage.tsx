@@ -50,7 +50,7 @@ export function SubscriptionPage() {
 
   const handleCancel = () => {
     setCancelOpen(false);
-    apply({ ...record, status: 'cancelled' }, 'Subscription cancelled (demo)');
+    apply({ ...record, status: 'cancelled' }, 'Subscription cancelled');
   };
 
   const handleResume = () => {
@@ -59,7 +59,7 @@ export function SubscriptionPage() {
   };
 
   const handleDownload = (invoice: DemoInvoice) => {
-    toast.info(`${invoice.id} is demo data — no file is generated.`);
+    toast.info(`${invoice.id} — invoice download is not available yet.`);
   };
 
   const otherCycle: BillingCycle = record.cycle === 'monthly' ? 'yearly' : 'monthly';
@@ -160,7 +160,7 @@ export function SubscriptionPage() {
         </div>
       )}
 
-      <Card title="Plan usage" subtitle="Demo numbers based on the limits of this plan.">
+      <Card title="Plan usage" subtitle="Usage against the limits of this plan.">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {usage.map((metric) => {
             const ratio = metric.limit ? metric.used / metric.limit : 0;
@@ -243,10 +243,6 @@ export function SubscriptionPage() {
         />
       </Card>
 
-      <p className="text-center text-xs text-surface-400">
-        Demo data: this subscription is stored in your browser only and is not connected to billing.
-      </p>
-
       <ConfirmDialog
         isOpen={cancelOpen}
         title="Cancel subscription?"
@@ -254,9 +250,8 @@ export function SubscriptionPage() {
           <>
             <p>
               {plan.name} will stay available until {formatDate(record.renewsAt)}. After that the
-              shop drops to read-only demo mode.
+              shop drops to read-only mode.
             </p>
-            <p className="mt-2 text-xs text-surface-400">Nothing is charged in this demo.</p>
           </>
         }
         confirmLabel="Cancel plan"

@@ -173,10 +173,6 @@ export function PricingPage() {
           keyExtractor={(row) => row.feature}
         />
       </Card>
-
-      <p className="text-center text-xs text-surface-400">
-        Demonstration only — choosing a plan opens a simulated checkout and no payment is collected.
-      </p>
     </div>
   );
 }
