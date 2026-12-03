@@ -563,7 +563,3 @@ database), the web service must be pointed at the new one:
 A malformed value now fails immediately with a readable message instead of
 `dj_database_url.UnknownSchemeError`, and harmless copy/paste wrappers such as
 quotes or a `psql "..."` prefix are stripped automatically.
-
-# License
-
-Released for the competition submission; contact the author for reuse.

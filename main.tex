@@ -1,0 +1,1887 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% StockTill -- Technical Submission Report
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\let\savedunderscore\_
+\renewcommand{\_}{\savedunderscore\allowbreak}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyphenat}
+\usepackage{float}
+\usepackage{placeins}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlength{\emergencystretch}{4em}
+\AtBeginDocument{\language=\langwohyphens}
+\exhyphenpenalty=10000
+\captionsetup[table]{font=it,position=bottom}
+\renewcommand{\thesection}{\arabic{section}.0}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\titleformat{\section}{\normalfont\fontsize{19}{22}\selectfont\bfseries\raggedright}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\fontsize{14}{17}\selectfont\bfseries\raggedright}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\fontsize{12}{14}\selectfont\bfseries\raggedright}{\thesubsubsection}{0.8em}{}
+\setlist[enumerate]{label=\roman*.,leftmargin=1.8em}
+
+\makeatletter
+\renewcommand*\l@section[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty
+    \addvspace{1.0em \@plus\p@}%
+    \setlength\@tempdima{3.2em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil
+      \nobreak\hb@xt@\@pnumwidth{\hss #2\kern-\p@\kern\p@}\par
+    \endgroup
+  \fi}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.6em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{5.1em}{4.8em}}
+\makeatother
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+  pdftitle={StockTill Technical Report},
+  pdfauthor={Byamugisha Anthony}
+}
+
+\definecolor{codebg}{RGB}{255,255,255}
+\definecolor{codekey}{RGB}{0,0,0}
+\definecolor{codecomment}{RGB}{0,0,0}
+
+\lstdefinestyle{st}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekey}\itshape,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{black},
+  numbers=left,
+  numberstyle=\tiny\color{black},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{black},
+  breaklines=true,
+  showstringspaces=false,
+  captionpos=b,
+  tabsize=2,
+}
+\lstset{style=st}
+
+\newcommand{\studentone}{BYAMUGISHA ANTHONY}
+\newcommand{\regone}{24/U/0360}
+\newcommand{\studenttwo}{MENHYA JOSHUA KIBEDI}
+\newcommand{\regtwo}{24/U/06798/EVE}
+\newcommand{\studentthree}{NDAWULA HABIBAH}
+\newcommand{\regthree}{24/U/10049/EVE}
+\newcommand{\studentfour}{AKELLO BEATRICE}
+\newcommand{\regfour}{24/U/25856/EVE}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small StockTill -- Technical Report}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Screenshot helper: include the file if present, otherwise show a placeholder.
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[width=0.82\textwidth]{screenshots/#1}%
+  }{%
+    \fbox{\parbox[c][5.2cm][c]{0.82\textwidth}{\centering\itshape\color{black}%
+    Placeholder: add \texttt{screenshots/#1}}}%
+  }
+  \caption{#2}
+  \end{figure}%
+}
+
+% Mobile screenshot gallery: three portrait captures per row, six captures per page.
+\newcommand{\mobileshot}[2]{%
+  \begin{minipage}[t]{0.30\textwidth}\centering
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[height=4.5cm,width=\linewidth,keepaspectratio]{screenshots/#1}%
+  }{%
+    \fbox{\parbox[c][4.5cm][c]{0.92\linewidth}{\centering\scriptsize\itshape\color{black}% 
+    \texttt{screenshots/#1}}}%
+  }
+  \captionof{figure}{\scriptsize #2}
+  \end{minipage}%
+}
+
+\title{\includegraphics[width=0.88\textwidth]{screenshots/maklogo.png}\\[1.2em]
+  {\LARGE\bfseries \MakeUppercase{StockTill}}\\[1.2em]
+  {\large\bfseries \MakeUppercase{A Voice-Based Stock and Sales Management System for Small Retail Businesses and Supermarkets in Uganda}}\\[1.2em]
+  \includegraphics[height=5.8cm]{screenshots/logo.png}\\[1.2em]
+  {\small \url{https://github.com/anthonybyamugisha/StockTill}}\\[1.2em]
+  {\normalsize\bfseries \MakeUppercase{Course Unit: Entrepreneurship Principles}}\\[0.5em]
+  {\normalsize\bfseries \MakeUppercase{Group Project: GROUP 9}}\\[1.2em]
+  {\normalsize
+    \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\space\number\year}}
+\author{}
+\date{}
+
+\begin{document}
+\pagenumbering{gobble}
+\maketitle
+
+\clearpage
+\thispagestyle{empty}
+\noindent{\LARGE\bfseries Declaration}
+
+\vspace{1.2em}
+\noindent We hereby declare that this project report and the project work presented in it,
+StockTill, are our own original work. All sources, ideas and materials borrowed from other works
+have been duly acknowledged through proper citations and references.
+
+\vspace{1.5em}
+\begin{table}[H]\centering
+\small
+\begin{tabular}{|P{0.06\textwidth}|P{0.32\textwidth}|P{0.24\textwidth}|P{0.22\textwidth}|}
+\hline
+\textbf{No.} & \textbf{Name} & \textbf{Registration Number} & \textbf{Signature} \\
+\hline
+1 & \studentone & \regone & \\[1.8em]
+\hline
+2 & \studenttwo & \regtwo & \\[1.8em]
+\hline
+3 & \studentthree & \regthree & \\[1.8em]
+\hline
+4 & \studentfour & \regfour & \\[1.8em]
+\hline
+\end{tabular}
+\end{table}
+
+\vspace{1.5em}
+\noindent\hfill\textnormal{Date:}\hspace{0.3em}\dotfill
+
+\clearpage
+\thispagestyle{plain}
+\noindent{\LARGE\bfseries Abstract}
+
+\vspace{0.3em}
+\noindent
+Small retail businesses and supermarkets in Uganda often rely on manual stock books,
+paper receipts and informal cash records. These methods make it difficult to determine
+stock availability, sales performance, profit, cashier accountability and cash balance
+in real time. This project presents StockTill, a voice-enabled, mobile-first
+stock and sales management application designed for small retail
+businesses and supermarkets.
+
+The application allows authorised users to record stock movements, sell products,
+manage cash at the till, process refunds and voids, reconcile shifts, manage suppliers,
+track purchase orders and generate business reports. Sales items can be entered by tapping,
+barcode scanning or voice on a phone or tablet. The system also supports offline sale queuing:
+completed transactions can be retained on the device and replayed safely when internet
+connectivity returns.
+
+StockTill uses a modular monolith architecture written in Python with Django and
+Django REST Framework, together with a React and TypeScript mobile-first interface.
+The backend is organised into bounded contexts using Domain-Driven Design and Clean
+Architecture, while SOLID principles and Test-Driven Development support
+maintainability and correctness. PostgreSQL provides transactional data storage,
+including constraints that prevent negative stock. The application includes
+authentication, role-based access control, account lockout, audit logging and
+data-integrity safeguards.
+
+The project demonstrates how a locally usable mobile application can combine voice
+input, inventory control, sales processing, cash reconciliation and reporting in one
+system. It provides a practical foundation for evaluating whether this integrated
+workflow can improve operational visibility, reduce manual recording errors and
+support more accountable retail transactions in Uganda.
+
+\clearpage
+\pagenumbering{roman}
+\begingroup
+\renewcommand{\thesection}{\arabic{section}.0}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+% ===========================================================================
+
+\subsection{Background}
+\label{subsec:background}
+
+Retailers need current records of products, sales, cash and replenishment. Uganda's national
+small-business survey identifies infrastructure and technology among constraints to MSME development
+\cite{reffsd}; exploratory interviews with traders around Kikumikumi also identified sales recording,
+stock tracking and cash reconciliation as practical concerns.
+Paper records and manual calculations can become difficult to update and reconcile as product ranges
+and transaction volumes grow. At the regional level, GSMA reports that 63\% of Africa's population
+did not use mobile internet in 2025, with device affordability and digital skills among the barriers
+\cite{refgsma}.
+
+StockTill is a mobile-first system for catalogue and inventory management, sales,
+reconciliation, purchasing and reporting. It adds voice-assisted entry to touch, barcode and manual
+options. TechCrunch reported the view that voice may become a major AI interface
+\cite{refelevenlabs}; in StockTill, recognised items remain candidates for cashier review rather
+than being accepted without confirmation \cite{refhci,refspeech}. The installable application is
+also designed to queue completed sales when internet access is temporarily unavailable.
+
+\subsection{Research gap and innovation}
+\label{subsec:research-gap}
+
+StockTill does not claim that stock-management systems or voice assistants are new. It addresses a
+narrower design question: how to integrate spoken product and quantity capture into a small-retail
+sales workflow while preserving stock checks, cashier review, cash reconciliation and role-based
+accountability. A recent AfricaNLP study identifies data scarcity and linguistic and acoustic
+variation as challenges for speech recognition in African low-resource languages
+\cite{refafricaspeech}. Recognition errors, background noise and unfamiliar product names may
+therefore affect results. StockTill treats speech as an input aid, using candidate-line
+review, search, barcode alternatives and explicit confirmation rather than allowing
+recognition alone to complete a transaction. The
+prototype provides a basis for future evaluation of whether this workflow reduces repeated product
+search and quantity entry without weakening stock accuracy or transaction controls; those usability
+outcomes have not yet been established.
+
+\subsection{Problem statement}
+\label{subsec:problem}
+
+Small retailers need timely, accurate records of stock, sales and cash. Uganda's national
+small-business survey identifies infrastructure and technology among constraints facing MSMEs
+\cite{reffsd}. In this project, exploratory interviews around Kikumikumi identified sales recording,
+stock tracking and cash reconciliation as practical concerns; the small local sample is formative
+evidence, not nationally representative. Delayed records can
+make stock shortfalls, daily performance and cash variances difficult to identify, while repeated
+product searches and quantity entry can slow digital sales entry.
+
+This project addresses the need for a simple mobile stock and sales application that:
+\begin{enumerate}[label=\roman*.,leftmargin=1.4em]
+  \item supports voice, touch, barcode and manual entry, with cashier review of recognised items;
+  \item validates available stock and records transactions and stock movements;
+  \item queues completed sales during temporary loss of connectivity; and
+  \item provides managers with stock, sales and cash reports.
+\end{enumerate}
+
+\subsection{Objectives}
+\label{subsec:objectives}
+
+\subsubsection{Main objective}
+
+To design, develop and evaluate a voice-assisted, mobile-first application for stock and sales
+management that helps small retail businesses and supermarkets in Uganda record sales, control
+inventory, reconcile cash and generate business reports with fewer repetitive entry steps.
+
+\subsubsection{Specific objectives}
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item To investigate the stock-recording, sales-entry and cash-reconciliation needs of small
+  retail traders in a selected local area.
+  \item To design a mobile interface that supports voice entry, touch selection, barcode scanning
+  and manual entry as complementary methods.
+  \item To implement a voice-entry workflow that converts a spoken product and quantity phrase into
+  candidate sales lines for cashier review before confirmation.
+  \item To maintain accurate inventory through an append-only stock ledger and a cached on-hand
+  quantity that cannot become negative.
+  \item To implement authenticated role-based access for administrators, managers and cashiers.
+  \item To provide sales receipts, refunds, voids, shift reconciliation and basic business reports.
+  \item To support offline sale queuing and safe replay when internet connectivity returns.
+  \item To evaluate the prototype for usability, voice recognition performance and core stock and
+  sales correctness.
+\end{enumerate}
+
+\subsection{Scope of the Project}
+\label{subsec:scope}
+
+The project focuses on the sales and operational information needs of small retail shops and
+supermarkets. The developed prototype covers user authentication, product and category management,
+stock movements, sales entry, receipts, refunds, voids, shifts, suppliers, purchase orders, supplier
+invoices, dashboard reports and CSV export. It also covers voice entry for English speech phrases
+that identify a known product and quantity.
+
+\subsection{Significance of the study}
+\label{subsec:significance}
+
+The project may benefit cashiers by reducing the number of manual actions needed to add commonly
+sold items. It may benefit managers by improving visibility into stock levels, sales, profit and
+cash movements. It may benefit shop owners by replacing fragmented paper records with a traceable
+transaction history and by allowing records to remain usable during short network interruptions.
+
+The project contributes a practical case for hybrid voice, touch and barcode interaction in a
+Ugandan retail context. It also provides a testable architecture in which voice recognition is
+separate from the stock, pricing and transaction rules, preventing recognition alone from changing
+business records or overriding inventory constraints.
+
+\subsection{Stakeholders and personas}
+
+The design is anchored on three personas who map exactly onto the three roles in the system.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{|P{0.16\textwidth}|P{0.29\textwidth}|P{0.45\textwidth}|}
+\hline
+\textbf{Persona} & \textbf{Context} & \textbf{Needs the design must serve} \\
+\hline
+\textnormal{Cashier} & Serves customers at the till under time pressure, often during a rush. &
+A keyboard- and scanner-driven screen with almost no clicks per sale; tolerant of a flaky
+network; will not tolerate being blocked by a slow page. \\
+\hline
+\textnormal{Manager} & Runs the shop day to day; owns stock and staff productivity. &
+Adjust stock with an audit trail; see low-stock alerts; validate the drawer at shift close;
+read sales and profit reports. \\
+\hline
+\textnormal{Administrator} & Owns the account, the catalogue conventions and the configuration. &
+Create and deactivate users and products; set roles; configure business name, currency,
+receipt text and discount policy; review the audit log. \\
+\hline
+\end{tabular}
+\caption{Personas and what they need from the system.}
+\end{table}
+
+\FloatBarrier
+
+% ===========================================================================
+\clearpage
+\section{The Solution and Implemented Features}
+\label{sec:solution}
+\subsection{Requirements analysis}
+\label{sec:requirements}
+
+The system is specified by testable functional and non-functional requirements (FRs and NFRs),
+each translated into domain rules or automated tests. Traceability is summarised in
+Table~\ref{tab:requirements}.
+
+\subsubsection{Functional requirements}
+The functional requirements describe the services StockTill provides to its users, from
+managing accounts and products to recording sales, handling stock, and producing reports.
+Each requirement is linked to the domain component or application operation responsible
+for it; the table gives a concise trace from the expected behaviour to its implementation.
+
+\small
+\begin{longtable}{@{}P{0.07\textwidth}P{0.52\textwidth}P{0.29\textwidth}@{}}
+\caption{Functional requirements and where each is realised.}\label{tab:requirements}\\
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Realised by} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Realised by} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FR1 & Authenticate users, keep a session and support forced or voluntary password changes. & accounts: \texttt{AuthenticateUser\allowbreak UseCase}, \texttt{ChangePasswordUseCase} \\
+FR2 & Distinguish administrator, manager and cashier. & accounts: \texttt{Role}, \texttt{IsAdmin}/\texttt{IsManager} \\
+FR3 & Lock an account after repeated failures. & accounts: \texttt{User.register\_failed\_login} \\
+FR4 & Create, edit, search, image and deactivate products. & catalog: \texttt{Product}, \texttt{CreateProductUseCase} \\
+FR5 & Organise products into editable categories with optional parents. & catalog: \texttt{Category}, \texttt{UpdateCategoryUseCase} \\
+FR6 & Hold a price and a cost per product. & catalog: \texttt{Money} fields, \texttt{profit\_margin} \\
+FR7 & Record stock in, out and adjustments. & inventory: \texttt{AdjustStockUseCase} \\
+FR8 & Never hold negative stock. & inventory: \texttt{InsufficientStockError} + DB constraint \\
+FR9 & Keep a per-product stock history. & inventory: append-only \texttt{StockMovement} ledger \\
+FR10 & Report low/out-of-stock and valuation. & inventory + reporting query classes \\
+FR11 & Ring up a sale with several lines. & sales: \texttt{Sale} aggregate, \texttt{CompleteSaleUseCase} \\
+FR12 & Apply line discounts. & sales: \texttt{calculate\_discount} domain service \\
+FR13 & Take a cash payment at the till (a payment layer also models mobile money, card and bank transfer). & sales: \texttt{PaymentMethod}; payments: \texttt{PaymentIntent} \\
+FR14 & Record one or more payments per sale. & sales: many \texttt{Payment} per \texttt{Sale} \\
+FR15 & Compute cash tendered and change. & sales: \texttt{calculate\_change} domain service \\
+FR16 & Price a sale and derive profit. & sales: \texttt{Sale.total}, \texttt{Sale.gross\_profit} \\
+FR17 & Issue a unique receipt number. & sales: \texttt{ReceiptNumberPort} \\
+FR18 & Prevent duplicate sales on retry. & sales: \texttt{Idempotency\allowbreak Port} + unique key \\
+FR19 & Refund a sale partially or fully. & sales: \texttt{RefundSaleUseCase} \\
+FR20 & Void a sale. & sales: \texttt{VoidSaleUseCase} \\
+FR21 & Search and filter sales. & sales: \texttt{DjangoSaleRepository.\allowbreak list\_sales} \\
+FR22 & Dashboard KPIs, payment mix and charts. & reporting: \texttt{DjangoDashboardQuery} \\
+FR23 & Sales, profit, inventory, best-seller, cashier, payment-method and low-stock reports. & reporting: one query class per report \\
+FR24 & Export each report as CSV. & reporting: per-report CSV adapters \\
+FR25 & Bonus: shifts and cash reconciliation. & shifts: \texttt{Shift}, \texttt{expected\_cash} \\
+FR26 & Bonus: suppliers, purchase orders and supplier invoices. & purchasing: \texttt{PurchaseOrder}, \texttt{SupplierInvoice} \\
+FR27 & Bonus: receive goods into stock. & purchasing: \texttt{StockIntakePort} \\
+FR28 & Configurable business settings. & settings: \texttt{BusinessSettings} singleton \\
+\end{longtable}
+\normalsize
+
+\subsubsection{Non-functional requirements}
+The non-functional requirements define the qualities and constraints that apply across those
+services. They address correctness, auditability, testability, security, and maintainability;
+the list below states each quality and points to the design decision used to support it.
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.4em]
+  \item \textnormal{NFR1: Correctness of money.} Monetary arithmetic must be exact and must never use
+  binary floating point. \emph{Met by the \texttt{Money} value object} (Section~\ref{sec:domain}).
+  \item \textnormal{NFR2: Auditability.} Stock and privileged changes must be attributable. \emph{Met
+  by the append-only ledger and the audit log.}
+  \item \textnormal{NFR3: Testability.} Business rules must be testable without a database or an HTTP
+  stack. \emph{Met by Clean Architecture layering.}
+  \item \textnormal{NFR4: Security.} Transport, session, CSRF/CORS and role controls must be in place.
+  \emph{Met by the controls in Section~\ref{sec:security}.}
+  \item \textnormal{NFR5: Portability.} The domain must not depend on Django, so the framework is a
+  replaceable detail. \emph{Met by the enforced dependency rule.}
+  \item \textnormal{NFR6: Deployability.} The system must run online and be reproducible. \emph{Met by
+  \texttt{render.yaml}, \texttt{vercel.json} and Docker.}
+  \item \textnormal{NFR7: Modifiability.} A change to one capability must not force edits to unrelated
+  capabilities, and each unit of behaviour must be independently replaceable and testable.
+  \emph{Met by the SOLID object design described in Section~\ref{sec:solid}: one operation per
+  module, one narrow port per collaboration, and a single composition root per context.}
+\end{enumerate}
+
+\FloatBarrier
+\subsection{Solution Overview and Features}
+\subsubsection{Implemented Features}
+\label{sec:features}
+% ===========================================================================
+
+The table below maps StockTill's mobile-first features to the required core stock and sales
+management capabilities.
+The system is implemented as an installable application that is accessible online and remains usable
+when a shop loses internet connectivity.
+\begin{longtable}{@{}P{0.30\textwidth}P{0.64\textwidth}@{}}
+\toprule
+\textbf{Requirement area} & \textbf{Implementation} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement area} & \textbf{Implementation} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+1. Authentication and users &
+Email/password login with server-side sessions and account lockout. Three roles:
+\textnormal{Administrator}, \textnormal{Manager} and \textnormal{Cashier}; the interface hides actions a role
+cannot use. Administrators manage users, and every user can change their own password after signing
+in. \\[2pt]
+
+2. Product management &
+Create, update, search, image and deactivate products; edit category names, parents and active
+state; unique SKU and barcode; buying cost, selling price, minimum stock level and computed profit
+margin. \\[2pt]
+
+3. Inventory management &
+All stock changes are recorded in an \textnormal{append-only ledger}. On-hand quantity is derived and
+cached. Supports stock additions, reductions, adjustments, write-offs, per-product history,
+valuation, and low/out-of-stock lists that include active products never stocked. A database
+constraint prevents negative stock. \\[2pt]
+
+4. Stock and sales interface &
+Cashier screen with a tappable catalogue grid showing each product's image, price and remaining
+stock, category filters and live search. There are four ways to add a product: tap a tile, scan a
+barcode (USB/Bluetooth scanner, device camera, or manual entry), use \textnormal{manual entry} (search
+by name, SKU or barcode and choose a quantity), or use \textnormal{voice entry} (speak, for example,
+``two bread and three sugar'', then review and confirm the recognised lines). Each line supports
+quantity changes and percentage or fixed discounts, and the cart blocks any quantity that would
+exceed the available stock. A sale is paid in \textnormal{cash}, recording the amount tendered and the
+change to return; a provider-agnostic payment layer also models mobile money, card and bank
+transfer. Receipts are generated on completion and can be reprinted from Sales. \\[2pt]
+
+5. Sales management &
+Cashiers see their own sales; managers can search all sales and filter by date range, cashier,
+payment method, status and receipt number. Users with permission can view receipts, issue
+\textnormal{partial or full refunds} (optionally restocking) and \textnormal{void} a sale. \\[2pt]
+
+6. Dashboard &
+Revenue and transaction KPIs for today, this week, the last 30 days and all time; product and
+stock alerts; average sale value and gross profit; and charts for the sales trend, best sellers
+and the 30-day payment mix. \\[2pt]
+
+7. Reports &
+Sales, profit, inventory, best-seller, low-stock, cashier and payment-method reports with date
+filtering, on-screen tables/charts and \textnormal{CSV export from every tab}. \\[2pt]
+
+8. Shift and cash reconciliation &
+Open and close shifts against an opening float; record payouts and cash-in movements; a live
+X-report shows expected cash, and closing produces a Z-report with the counted amount and variance.
+Sales are attributed to the shift open at the time. \\[2pt]
+
+9. Purchasing and suppliers &
+Manage suppliers and raise purchase orders with product lines and agreed costs. Orders move draft
+$\rightarrow$ ordered $\rightarrow$ received or cancelled, and receiving writes the quantities to
+the inventory ledger. Supplier invoices can be recorded against a supplier or purchase order,
+with partial or full payments tracked until the balance is cleared. \\[2pt]
+
+10. Responsive, installable PWA &
+The single-page app adapts from a phone to a counter till and a tablet: a mobile navigation drawer
+and a bottom tab bar for frequent screens, a compact icon rail on tablets, side-by-side catalogue
+and cart panes on wider screens, and data tables that reflow into labelled cards on phones. It is
+an installable Progressive Web App (with a browser install prompt) and keeps selling offline by
+queuing completed sales on the device and replaying them safely when connectivity returns. \\[2pt]
+
+\bottomrule
+\caption{Feature coverage against the requirement specification.}\\
+\end{longtable}
+
+% ===========================================================================
+\subsubsection{System Architecture}
+\label{sec:architecture}
+% ===========================================================================
+
+\noindent
+StockTill uses a \textnormal{modular monolith} architecture. The application is delivered as one
+deployable backend, with nine bounded areas: accounts, catalog, inventory, sales, payments, shifts,
+purchasing, reporting and settings. Each area separates domain rules, application workflows,
+infrastructure adapters and interfaces.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.18\textwidth}P{0.76\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility} \\
+\midrule
+Mobile interface & Voice, touch, barcode and manual entry; authentication; sales, inventory and
+report screens. \\
+Application interface & Django REST Framework endpoints, serializers and role-based permissions. \\
+Application services & Orchestrate sales, refunds, stock changes, shifts and reporting workflows. \\
+Domain model & Framework-free entities and rules for sales, stock, money, shifts and purchasing. \\
+Infrastructure & PostgreSQL, Django models, repositories and provider/gateway adapters. \\
+\bottomrule
+\end{tabular}
+\caption{StockTill architecture overview.}
+\end{table}
+
+\noindent
+The system follows \textnormal{Domain-Driven Design}, \textnormal{Clean Architecture} and \textnormal{SOLID}
+principles. Business rules remain independent of the framework and database. Application workflows
+depend on narrow interfaces, while Django and PostgreSQL are implemented as replaceable adapters.
+A sale request passes from the interface to an application use case, through domain validation and
+pricing rules, and finally to the repository and inventory adapters. PostgreSQL protects the most
+important invariants, including non-negative stock and duplicate sales prevention.
+
+\iffalse
+
+\subsection{Architectural style and principles}
+
+StockTill is a \textnormal{modular monolith}: a single deployable backend composed of explicitly
+bounded modules (contexts), each internally structured with Clean Architecture. This choice, recorded
+in \textnormal{ADR-0001}, gives StockTill strong internal boundaries without the operational complexity of
+distributed systems, and keeps the door open to extracting a context into its own service later.
+
+The design follows four organising principles:
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.4em]
+  \item \textnormal{Domain-Driven Design.} I model the business explicitly: entities, aggregates,
+  value objects, domain events, domain services, and repositories. I use the \emph{ubiquitous
+  language} of retail (sale, line, payment, refund, void, stock movement, valuation, shift,
+  purchase order) consistently in code, tests and documentation (see the glossary in
+  Appendix~\ref{app:glossary}).
+  \item \textnormal{Clean Architecture.} Each context is split into \emph{Domain}, \emph{Application},
+  \emph{Infrastructure}, and \emph{Interfaces} layers. Dependencies point strictly inward, so the domain
+  knows nothing about Django, HTTP, or the database.
+  \item \textnormal{Dependency inversion.} Cross-context and infrastructure dependencies are expressed
+  as abstract \emph{ports} in the inner layers and satisfied by \emph{adapters} in the outer layers.
+  \item \textnormal{SOLID object design.} Inside each layer, every unit is given one responsibility, a
+  narrow interface, and no knowledge of the concrete classes that collaborate with it. DDD says where
+  the boundaries are; SOLID keeps the objects inside those boundaries small enough to change safely.
+\end{enumerate}
+
+\subsection{SOLID design principles}
+\label{sec:solid}
+
+SOLID names five object-design principles: \emph{Single Responsibility}, \emph{Open--Closed},
+\emph{Liskov Substitution}, \emph{Interface Segregation} and \emph{Dependency Inversion}. They matter
+here because retail changes arrive one small feature at a time, and a change to one report or rule
+should not reopen code that everything else depends on. The convention used throughout is \emph{one
+operation, one module; one collaboration, one port}. Table~\ref{tab:solid} shows where each
+principle is visible.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.20\textwidth}P{0.31\textwidth}P{0.41\textwidth}@{}}
+\toprule
+\textbf{Principle} & \textbf{Rule} & \textbf{Where it is visible in StockTill} \\
+\midrule
+Single Responsibility & One module, one reason to change & Ten reporting query classes instead of one
+builder; one module per use case; separate modules for request mapping, audit payloads, CSV writing
+and date-range parsing. \\
+Open--Closed & Extend behaviour by adding code, not by editing working code & Adding a report adds a
+protocol, a query class, a use case and a route entry; existing reports are untouched. New stock
+movement kinds extend the ledger without changing the code that consumes it. \\
+Liskov Substitution & An implementation may be replaced by any conforming one & Repository
+interfaces are satisfied both by Django implementations and by in-memory fakes in tests; adapters
+conform to the ports their context declares. \\
+Interface Segregation & Depend only on the methods you actually call & Ten one-method reporting
+protocols; five separate sales ports (inventory, catalog, receipt numbers, idempotency, shift
+lookup); a single-purpose cash-totals port for shifts. \\
+Dependency Inversion & Policy depends on abstractions; details depend on policy & Views obtain
+wired use cases from a per-context container; use cases depend on repository and port protocols;
+the domain depends on nothing. \\
+\bottomrule
+\end{tabular}
+\caption{The SOLID principles and their concrete application.}
+\label{tab:solid}
+\end{table}
+
+\paragraph{Single Responsibility.} The test of this principle is \emph{reasons to change}, not line
+count. Reporting was the clearest violation: one builder served the dashboard, every report and the
+CSV export, so adding one column reopened a class that everything depended on. Each report now has
+its own query class with one \texttt{execute} method, and request mapping, audit payloads, CSV
+rendering, date parsing, cashier lookup and stock counting are separate units. The same separation
+holds for checkout/refunds/voids in sales, users/authentication in accounts, and suppliers/orders/
+invoices in purchasing. Use cases still orchestrate several steps; the principle constrains
+\emph{reasons to change}, and the tests keep the units from merging again.
+
+\paragraph{Open--Closed and Liskov.} A new report is additive: a protocol, a query class, a use case
+and a route, with no existing report edited. Cross-context work follows the same rule; purchasing
+gained stock intake through a new port and adapter rather than an inventory import. Movement kinds
+are classified by one property, so a new kind does not require edits at every call site. The limit
+is deliberate: a new discount \emph{type} still edits the discount service, because an extension
+point with no caller would be speculative. Substitution is exercised by the tests, where Django
+repositories and in-memory fakes satisfy the same interface. Ports also honour their declared errors,
+and one domain-error hierarchy lets the HTTP mapper translate every failure without enumerating
+subclasses.
+
+\paragraph{Interface Segregation and Dependency Inversion.} The reporting port is ten one-method
+protocols instead of one fat interface, and checkout depends on the four capabilities it uses rather
+than a general ``sales dependencies'' bag. Inversion is structural: domain and application code
+depend on repository and port protocols, while the only place naming concrete adapters is each
+context's composition root and the URL configuration. That is what keeps Django out of the inner
+rings and makes the domain-purity test possible.
+
+\paragraph{How the three lenses fit together.} DDD, Clean Architecture and SOLID answer different
+questions, and using the words interchangeably would hide the design. Table~\ref{tab:lenses} states
+the division of responsibilities used in the design.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.18\textwidth}P{0.36\textwidth}P{0.38\textwidth}@{}}
+\toprule
+\textbf{Lens} & \textbf{Question it answers} & \textbf{Failure it prevents} \\
+\midrule
+Domain-Driven Design & Where are the boundaries, and what shared language is used within them? & A model
+that has no boundaries at all, in which every screen and report invents its own version of the
+business \\
+Clean Architecture & In which direction may dependencies point? & Business rules entangled with the
+framework, testable only through the database and HTTP \\
+SOLID & How should each object and module inside a boundary be shaped? & Modules with several
+reasons to change, fat interfaces, hidden construction, and inheritance or substitution that lies \\
+\bottomrule
+\end{tabular}
+\caption{Complementary roles of DDD, Clean Architecture and SOLID.}
+\label{tab:lenses}
+\end{table}
+
+\noindent
+A bounded context without SOLID discipline decays into a mini-monolith; SOLID without boundaries
+produces elegant objects that model the wrong thing. Used together, the boundaries decide what may
+change together, and the principles keep each unit inside a boundary small enough to change safely.
+
+\subsection{Architecture overview and request lifecycle}
+\label{sec:overview}
+
+Every request travels through the same four-layer pipeline, and the layers may only call inward. A
+concrete example makes the shape clear. When a cashier completes a sale, the browser sends
+\url{POST /api/v1/sales/} with the lines, the payments and an idempotency key.
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.4em]
+  \item \textnormal{Interfaces.} The DRF view \texttt{SaleListCreateView.\allowbreak post} validates the payload with
+  \texttt{CompleteSale\allowbreak Serializer} and then delegates two jobs that do not belong in a view: a
+  dedicated request-mapping module converts the validated primitives into an application
+  \emph{command} (\texttt{CompleteSale\allowbreak Command} with \texttt{LineItem} and \texttt{PaymentInput}
+  records), and the context's composition root supplies a fully wired use case. The view itself only
+  knows HTTP, JSON and status codes, and it names no concrete adapter.
+  \item \textnormal{Application.} \texttt{CompleteSaleUseCase.execute} orchestrates the transaction. It
+  asks the \texttt{Idempotency\allowbreak Port} whether the key was seen before, builds the \texttt{Sale}
+  aggregate, delegates pricing to the domain, checks that payments cover the total, calls
+  \texttt{InventoryPort.deduct\_stock} for every line, persists through the repository and records
+  the key. It contains \emph{no} SQL and \emph{no} Django import.
+  \item {\raggedright\textnormal{Domain.} The sale, line and payment entities, together with the domain
+  discount and change services, compute monetary values. They are ordinary Python objects and know
+  nothing about the request that created them.\par}
+  \item \textnormal{Infrastructure.} \texttt{DjangoSaleRepository}, the inventory/catalog adapters, the
+  database receipt-number port and the cache-backed idempotency port perform the I/O and translate
+  between domain entities and ORM rows.
+\end{enumerate}
+
+\noindent
+The same pipeline serves the reverse direction: the repository reads rows and reconstructs domain
+entities, and the view serialises those entities back to JSON. Because the domain objects are the
+pivot point, the same calculation is reused by the API, the reports and the tests. There is no
+second implementation to drift.
+
+\subsection{Why DDD, Clean Architecture and TDD Instead of the Framework Alone}
+
+Django and DRF solve delivery problems: routing, mapping rows and rendering responses. They do not
+decide what the business may do. The rules a stock and sales system must protect are clear: payments must cover the total, stock must never go negative,
+the drawer balance must be derived, and a purchase order can be received only once. These rules are
+the asset, so they live on pure-Python aggregates and use cases rather than inside ORM models or
+views. This gives one
+implementation shared by the API, reports and tests, and keeps Django replaceable at the edge.
+
+DDD supplies the boundaries and language; Clean Architecture fixes the dependency direction; SOLID
+keeps each unit small; TDD proves the rules before and after the wiring. The practical result is that
+sale and shift rules run in database-free unit tests, while permissions, serialisation, idempotent
+replay and stock receiving are proven at the API edge.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.24\textwidth}P{0.34\textwidth}P{0.36\textwidth}@{}}
+\toprule
+\textbf{Concern} & \textbf{Framework-first} & \textbf{StockTill} \\
+\midrule
+Where business rules live & ORM models, serializers, views & Domain entities and aggregates \\
+How rules are tested & Through the database and HTTP & Fast unit tests, no DB and no HTTP \\
+How contexts relate & Direct model imports & Ports and adapters, with the whitelist kept explicit \\
+Cost of changing the database & Rewriting business rules & Swapping infrastructure only \\
+Where the invariants live & Implicit, scattered & Explicit on the aggregate \\
+\bottomrule
+\end{tabular}
+\caption{Framework-first versus framework-at-the-edges.}
+\end{table}
+
+\noindent
+This is the sense in which StockTill uses the framework \emph{without} relying on it: the part of the
+system that encodes the business is independent, testable and durable, while Django and React remain
+replaceable details on the outside.
+
+\subsection{Bounded contexts}
+
+The backend is decomposed into nine bounded contexts. Each owns its own models, migrations, and API
+namespace; no context imports another context's ORM models.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.18\textwidth}P{0.76\textwidth}@{}}
+\toprule
+\textbf{Context} & \textbf{Responsibility} \\
+\midrule
+\texttt{accounts} & Users, roles, authentication, account lockout, audit log. \\
+\texttt{catalog} & Products, categories, SKUs/barcodes, pricing and cost. \\
+\texttt{inventory} & Append-only stock ledger, on-hand cache, valuation, low/out-of-stock. \\
+\texttt{sales} & Sales aggregate, lines, payments, refunds, voids, receipt numbering. \\
+\texttt{payments} & Provider-agnostic payment intents, gateway adapters, callbacks and confirmation. \\
+\texttt{shifts} & Cashier shifts, opening float, cash movements, drawer reconciliation. \\
+\texttt{purchasing} & Suppliers, purchase orders, goods receiving, supplier invoices. \\
+\texttt{reporting} & Read-only projections: dashboards, reports, CSV export. \\
+\texttt{settings} & Business configuration (name, currency, receipt header/footer, discount limit, tax). \\
+\bottomrule
+\end{tabular}
+\caption{Bounded contexts and responsibilities.}
+\end{table}
+
+\subsection{Layered structure per context}
+
+Every context has the same four-layer shape. The table shows the concrete modules and example
+types.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.16\textwidth}P{0.34\textwidth}P{0.42\textwidth}@{}}
+\toprule
+\textbf{Layer} & \textbf{Responsibility} & \textbf{Examples} \\
+\midrule
+Domain & Business rules, framework-free & \texttt{Sale}, \texttt{SaleLine}, \texttt{Payment}, \texttt{Refund},
+\texttt{User}, \texttt{Product}, \texttt{StockMovement}, \texttt{StockItem}, \texttt{Money},
+repository interfaces, domain services, domain events. \\
+Application & Orchestration of use cases & One module per workflow (\texttt{use\_cases/});
+\texttt{CompleteSaleUseCase}, \texttt{RefundSaleUseCase}, \texttt{VoidSaleUseCase},
+\texttt{AdjustStockUseCase}, \texttt{AuthenticateUser\allowbreak UseCase}, \texttt{CreateProductUseCase};
+commands and the small builders that assemble domain objects (\texttt{sale\_lines},
+\texttt{payments}, \texttt{audit\_events}); reporting ports and one use case per report. Ports:
+\texttt{InventoryPort}, \texttt{CatalogPort}, \texttt{Idempotency\allowbreak Port}, \texttt{ReceiptNumberPort}. \\
+Infrastructure & Framework and I/O details & Django models, migrations, repositories
+(\texttt{DjangoSaleRepository}), adapters, \texttt{DjangoDashboardQuery} and the other nine report
+query classes, password hasher, idempotency store, audit recorder, unit of work. \\
+Interfaces & Delivery/entry points & DRF views, serializers, permission classes, request mapping,
+the per-context composition roots, URL configuration. \\
+\bottomrule
+\end{tabular}
+\caption{Layers, responsibilities, and examples.}
+\end{table}
+
+\subsection{The dependency rule and how it is checked}
+\label{sec:dependency-rule}
+
+The inviolable dependency rule is: \emph{source code dependencies only point inward}. A convention
+that is merely written down erodes under deadline pressure, so the rule is backed by a mechanical
+check. It is worth being precise about what is checked by machine and what is held by design, because
+overstating the automation would be its own kind of dishonesty.
+
+\paragraph{The sharpest rule runs on every test run.} The part of the rule with an exact, syntactic
+definition is this: no module under a context's \texttt{domain/} directory may import
+\texttt{django} or \texttt{rest\_framework}. \texttt{config/tests/test\_domain\_purity.py} walks the
+domain package of every context declared in its (short, reviewable) context tuple, parses each module
+with Python's own \texttt{ast} module, and fails if any import statement names the framework. Because
+the parameter list is built by walking the directories, every module inside those packages is
+covered without anyone remembering to register it; only a brand-new bounded context needs one line
+in that tuple. The file also asserts that it actually found a non-trivial number of domain modules,
+so a mispointed or empty discovery fails loudly instead of passing vacuously. It needs no external
+binary and runs as part of the ordinary backend suite: the same command that proves the business rules
+also proves that they remain framework-free. At the time of writing it contributes 34 parametrised
+checks.
+
+\paragraph{The wider contracts are declared and reviewed.} The remaining rules are that application code must not reach into the ORM and that one context
+must not import another context's internals. They are declared in \texttt{backend/pyproject.toml} as layered and forbidden contracts, together with an
+\texttt{ignore\_imports} whitelist. The whitelist is the valuable part: it names every sanctioned
+cross-context edge, so the permitted wiring is a short, reviewable list rather than folklore. The
+honest caveat is that these broader contracts describe intent and are not executed in the gate suite
+today; they are upheld by the ports-and-adapters structure, by the whitelist being kept current when a
+new adapter or query module is added, and by review. The domain-purity test covers the rule whose
+violation would be most corrosive, and it does so unconditionally.
+
+\noindent
+The rule is stated precisely, layer by layer, in Table~\ref{tab:imports}. ``Inward'' means the
+domain is the innermost ring and interfaces the outermost.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.16\textwidth}P{0.40\textwidth}P{0.38\textwidth}@{}}
+\toprule
+\textbf{Layer} & \textbf{May import} & \textbf{Must not import} \\
+\midrule
+Domain & Standard library, sibling domain modules, the shared kernel & Django, DRF, any other layer,
+any other context \\
+Application & Its own context's domain; the shared kernel; its own ports & Django ORM, DRF, other
+contexts' internals \\
+Infrastructure & Its context's domain/application, Django/DRF, \emph{sanctioned} adapters of other
+contexts & Other contexts' application/domain except through the whitelisted adapters \\
+Interfaces & Its context's application + infrastructure, DRF & Other contexts' internals \\
+\bottomrule
+\end{tabular}
+\caption{What each layer may import (the dependency rule, made concrete).}
+\label{tab:imports}
+\end{table}
+
+\subsection{Tactical DDD building blocks}
+
+\textnormal{Entities and identity.} A shared \texttt{Entity} base assigns every object a UUID identity and
+defines equality by identity, not by attribute values (\texttt{shared/domain/base.py}). Aggregates
+inherit from \texttt{AggregateRoot}, which collects domain events.
+
+\textnormal{Aggregate roots and invariants.} \texttt{Sale} is the central aggregate root of the sales
+context. It encapsulates its lines, payments and refunds, and exposes business calculations as
+properties: \texttt{subtotal}, \texttt{total\_discount}, \texttt{total}, \texttt{amount\_paid},
+\texttt{total\_refunded}, \texttt{refundable\_amount}, \texttt{cost\_total}, and
+\texttt{gross\_profit}. The refund logic \emph{lives in the aggregate}
+(\texttt{refundable\_quantity\_for\_line}), so an invalid refund is impossible to express without
+violating the aggregate's own rules.
+
+\textnormal{Value objects.} \texttt{Money} is an immutable value object backed by \texttt{Decimal} (never
+\texttt{float}), fixed to a currency (UGX by default) and quantised to two decimal places using
+half-up rounding. It exposes intention-revealing operations (\texttt{add}, \texttt{subtract},
+\texttt{multiply}) and comparisons. \texttt{Discount} is a frozen value object; \texttt{Role},
+\texttt{PaymentMethod}, \texttt{SaleStatus}, \texttt{MovementType} and \texttt{DiscountType} are
+enumerations that form part of the ubiquitous language.
+
+\textnormal{Domain services.} Operations that do not naturally belong to a single entity are modelled as
+pure domain services: for example \texttt{calculate\_discount(...)} and
+\texttt{calculate\_change(...)} in \texttt{sales/domain/services.py}. They are stateless and fully
+unit-testable.
+
+\textnormal{Domain events.} \texttt{catalog}, \texttt{inventory} and \texttt{sales} define domain events
+(e.g.\ \texttt{events.py}) so that consequences of a change can be expressed explicitly rather than
+being smeared across layers.
+
+\textnormal{Repository interfaces.} Each context declares repository \emph{interfaces} in its domain
+layer (\texttt{domain/repository.py}) and implements them in the infrastructure layer. The application
+layer depends only on the interface, which is what makes use cases testable with in-memory fakes.
+
+\textnormal{Ports and adapters.} The sales context must not import inventory or catalog internals. It
+instead declares \texttt{InventoryPort}, \texttt{CatalogPort}, \texttt{ReceiptNumberPort} and
+\texttt{Idempotency\allowbreak Port} in its application layer. Concrete \texttt{Inventory\allowbreak Adapter},
+\texttt{Catalog\allowbreak Adapter}, \texttt{Database\allowbreak ReceiptNumber\allowbreak Port} and \texttt{Cache\allowbreak Idempotency\allowbreak Port} live in
+\texttt{sales/infrastructure/adapters.py} and are injected into the use case by the context's
+composition root. The
+inventory context similarly declares a \texttt{ProductInfoPort} satisfied by a catalog adapter.
+
+\textnormal{Unit of Work.} \texttt{shared/domain/unit\_of\_work.py} defines the transaction boundary
+abstraction, with a Django implementation in \texttt{shared/infrastructure/django\_unit\_of\_work.py}.
+
+\textnormal{Clock abstraction.} Time is injected through a \texttt{Clock} port
+(\texttt{shared/domain/clock.py}) rather than read from \texttt{datetime.now()} inside the domain,
+which keeps business logic deterministic and testable.
+
+\subsection{Context map and integration}
+
+The sales context is the integration hub. Checkout validates payment cover, deducts each line
+through \texttt{InventoryPort} (which writes \texttt{SALE} movements), persists the aggregate and
+records the idempotency key. Refunds and voids restore stock through the same port. Because
+integration happens through ports, sales compiles and tests without a database or the other contexts.
+
+Two further integrations use the same ports-and-adapters pattern. The \texttt{shifts} context asks
+\texttt{sales} for the cash taken during a shift through a \texttt{SalesSummaryPort}, and \texttt{sales}
+resolves the cashier's open shift through a \texttt{ShiftPort} so each sale is stamped with its
+shift. The \texttt{purchasing} context adds received goods to stock through a \texttt{StockIntakePort}
+satisfied by an inventory adapter, which writes a \texttt{PURCHASE} movement per line. The
+\texttt{payments} context owns provider-agnostic payment intents and, after provider confirmation,
+completes the stored sale through a \texttt{SaleCompletionPort}. No context reads another's tables
+directly; the cross-context imports live only in outer adapters and are named in the explicit
+whitelist.
+
+\subsection{Consistency, transactions and concurrency}
+\label{sec:consistency}
+
+The modular monolith earns a genuine advantage here: a sale, its stock deductions and its
+idempotency record can share a single database transaction, which would require sagas or two-phase
+commit across services. StockTill expresses that boundary with a \emph{Unit of Work}
+(\texttt{shared/domain/unit\_of\_work.py} plus a Django implementation), so the application layer can
+reason about ``all of this, or none of this'' without naming Django.
+
+Two concurrency concerns are handled deliberately:
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.4em]
+  \item \textnormal{Double submission.} The client always sends a client-generated
+  \texttt{idempotency\_key}. The use case consults the \texttt{Idempotency\allowbreak Port} before doing any
+  work, and the database enforces a \emph{unique} constraint on the key as a backstop. A retried or
+  double-clicked request therefore returns the original sale rather than charging twice: important
+  because the offline queue (Section~\ref{sec:ui}) deliberately replays failed sales.
+  \item \textnormal{Concurrent stock changes.} Stock deduction is expressed as an append followed by a
+  guarded cache update: if the requested quantity would exceed what is available, the use case raises
+  \texttt{InsufficientStockError} and the transaction is abandoned. The non-negative
+  \texttt{CheckConstraint} on the stock-item table means a bug in the application layer cannot push
+  stock below zero at the database boundary either.
+\end{enumerate}
+
+\subsection{Architecture Decision Records}
+
+Three decisions were made early and drive much of the design.
+
+\textnormal{ADR-0001: Modular monolith.} Rather than microservices, StockTill is a single deployable
+unit with explicitly bounded contexts that communicate through ports and adapters. This keeps the
+strong internal boundaries without the operational cost of distributed systems (service discovery,
+networking, distributed transactions) and leaves each context independently extractable should it
+ever need to scale on its own.
+
+{\raggedright
+\textnormal{ADR-0002: Append-only stock ledger.} Every stock change is an immutable
+\texttt{StockMovement} row; the current on-hand quantity is derived from the ledger and cached in
+\texttt{StockItem} for read performance. This gives a complete audit trail of who changed what and
+when, allows the cache to be rebuilt from the ledger at any time, and lets a database constraint make
+negative stock impossible. The cost is a few more writes; the benefit is a stock figure that can
+always be explained.\par}
+
+\textnormal{ADR-0003: SOLID units instead of broad service classes.} One report builder, one ten-method
+port and one sales application module worked for the first feature but made every later change reopen
+shared code. The replacement uses one operation per module, one narrow port per collaboration and one
+composition root per context. The cost is more files and names; the benefit is additive change and
+isolated failure. Abstractions are added only at real seams, not around simple CRUD.
+
+\subsection{Frontend architecture}
+
+{\raggedright
+The React SPA mirrors the backend's feature orientation. Code is organised under
+\texttt{src/features/}, with one folder per capability, and shared HTTP, UI and utility modules under
+\texttt{src/shared/}. App-level wiring (router, layout and providers) lives under \texttt{src/app/}.
+All network access goes through a single configured axios client with credentials enabled and CSRF
+header injection, and server state is managed with TanStack Query.\par}
+
+% ===========================================================================
+\fi
+
+% ===========================================================================
+\subsection{Domain Model and Transaction Rules}
+\label{sec:domain}
+% ===========================================================================
+
+\subsubsection{Core Domain Concepts and Rules}
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item \textnormal{Model at a glance.} The model separates catalogue, sales, inventory, payments,
+  shifts and purchasing. Products belong to categories and have unique SKUs and optional unique
+  barcodes. A sale groups its lines and payments; inventory changes are recorded in an append-only
+  ledger. User roles distinguish cashiers, managers and administrators, with a five-failure,
+  30-minute login lockout.
+  \item \textnormal{Money.} Money is an immutable, framework-independent value object backed by
+  \texttt{Decimal}, never \texttt{float}. It carries an amount and currency, rounds to two decimal
+  places, and provides consistent arithmetic across the domain.
+  \item \textnormal{Sale and pricing.} \texttt{Sale} owns its lines, payments and refunds and computes
+  totals centrally:
+\begin{align}
+\text{line.total} &= \text{unit\_price} \times \text{quantity} - \text{discount.amount} \\
+\text{sale.total} &= \sum_{\text{lines}} \text{line.total} \\
+\text{gross\_profit} &= \text{sale.total} -
+  \sum_{\text{lines}}(\text{unit\_cost} \times \text{quantity}) \\
+\text{refundable\_amount} &= \text{sale.total} - \sum_{\text{refunds}} \text{refund.amount}
+\end{align}
+  Payments must cover the sale total; refunds cannot exceed remaining refundable quantities or
+  amounts; voided and fully refunded sales cannot be reversed again.
+  \item \textnormal{Discounts.} A \texttt{Discount} may be percentage-based or fixed and is limited to
+  the range from zero to the line total. The \texttt{cashier\_discount\_limit} applies to cashiers;
+  managers and administrators are not capped.
+  \item \textnormal{Payments and change.} A \texttt{Payment} records its method, amount, optional cash
+  tender and change, and provider reference. Change is calculated only for cash:
+\begin{equation}
+\text{change} =
+\begin{cases}
+\max(\text{tendered} - \text{amount},\ 0) & \text{if method} = \text{cash and tendered is set}\\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+  Non-cash payments use a \texttt{PaymentIntent} and are recorded after provider confirmation.
+  Idempotency prevents a repeated callback from completing a sale twice.
+\end{enumerate}
+
+\subsubsection{Refunds and voids}
+
+Refunds reverse part or all of a sale and require a reason; optional restocking records a
+\texttt{REFUND\_RETURN} movement. A void cancels the entire sale and restores all lines to stock.
+Both actions are restricted to managers and administrators (Section~\ref{sec:security}), and sale
+history is retained.
+
+\subsubsection{The inventory ledger}
+\label{sec:ledger}
+
+The append-only \texttt{StockMovement} ledger is the source of truth; each entry records a signed
+quantity, movement type, reason, actor and timestamp. \texttt{StockItem} caches on-hand and reserved
+quantities for reads; available stock is on-hand less reserved. Sales, write-offs and outward
+adjustments reduce stock; a deduction is rejected if it exceeds available stock, with a database
+constraint providing an additional safeguard. Balances can be rebuilt from the ledger. Stock
+valuation is:
+\begin{equation}
+\text{value}(\text{item}) = \text{buying\_cost} \times \text{quantity\_on\_hand},
+\qquad \text{total} = \sum_{\text{items}} \text{value}(\text{item}).
+\end{equation}
+
+Low-stock reports compare on-hand quantity with each product's minimum; active products without
+movement history are treated as having zero stock.
+
+\subsubsection{Shifts and cash reconciliation}
+
+A \texttt{Shift} records an open or closed cashier session, opening float, counted cash and drawer
+movements. Cash-in movements add to the drawer balance; payouts subtract from it. The signed
+contribution is:
+
+\[
+\text{signed\_amount} =
+\begin{cases}
++\text{amount} & \text{type} = \text{cash\_in}\\
+-\text{amount} & \text{type} = \text{payout}
+\end{cases}
+\]
+
+Expected cash is calculated as:
+\begin{equation}
+\text{expected\_cash} = \text{opening\_float} + \text{cash\_sales}
+- \text{cash\_refunds} + \sum \text{signed\_amount(movement)}.
+\end{equation}
+
+At close, the cashier records the physical count:
+\begin{equation}
+\text{variance} = \text{counted\_cash} - \text{expected\_cash}.
+\end{equation}
+
+Only open shifts can be closed. A positive variance is a surplus; a negative variance is a
+shortfall.
+
+\subsubsection{Purchasing, Reporting and Catalog Rules}
+\label{sec:reporting}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textnormal{Purchasing and receiving.} Purchase orders move from \texttt{draft} to
+  \texttt{ordered} to \texttt{received}; draft or ordered orders may instead be cancelled. Empty
+  orders cannot be ordered or received, and receiving writes purchase movements to the inventory
+  ledger. \texttt{SupplierInvoice} tracks amounts owed separately; overpayment is rejected, and
+  only unpaid invoices can be voided.
+  \item \textnormal{Reporting and shop day.} Reports are read-only projections shared by API responses
+  and CSV export. Timestamps are stored in UTC, while reports use the \texttt{Africa/Kampala}
+  calendar day.
+  \item \textnormal{Catalog.} Products have unique SKUs, optional unique barcodes, prices, costs and
+  minimum-stock levels. Categories support parent-child relationships but reject cycles. Products
+  are deactivated rather than deleted so historical sales remain available.
+\end{itemize}
+
+% ===========================================================================
+\subsection{Testing and Quality Engineering}
+% ===========================================================================
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item \textnormal{Test-driven development and strategy.} Development follows a
+  red--green--refactor cycle. Most tests target framework-independent domain and application logic,
+  with integration tests focused on database, API and browser boundaries.
+  \item \textnormal{Test pyramid.} Coverage progresses from focused domain and application tests to
+  database-backed repository tests, API-level checks and a small set of Playwright browser tests.
+  This keeps fast rule checks numerous while reserving slower tests for integration behaviour.
+  \item \textnormal{Test doubles and dependency inversion.} Tests replace ports such as password
+  hashing, repositories, clocks and idempotency storage with lightweight fakes. These doubles
+  follow production interfaces, allowing domain rules and use-case behaviour to be checked without
+  external services or a database.
+  \item \textnormal{Behaviour-driven domain tests.} Account lockout tests cover the failure threshold,
+  expiry and successful-login reset at the domain level, then verify that authentication rejects a
+  locked account through the API.
+  \item \textnormal{Structural tests.} Focused tests cover shared helpers and reporting units. A
+  parametrised AST check also ensures domain modules do not import Django or DRF, protecting the
+  framework-independent architecture.
+\end{enumerate}
+
+% ===========================================================================
+\subsection{Security and Access Control}
+\paragraph{Security and Access Control Overview}
+\label{sec:security}
+% ===========================================================================
+
+Security is treated as a first-class requirement. The controls below are implemented in the codebase.
+
+\subsubsection{Authentication and sessions}
+
+Authentication uses Django's session framework with DRF's \texttt{SessionAuthentication}. Login
+verifies credentials through a use case, then establishes a server-side session; the session cookie is
+\texttt{HttpOnly} and (in production) \texttt{Secure} with \texttt{SameSite=None} to support the
+cross-domain frontend/backend split. The current-user endpoint returns \texttt{401} for unauthenticated
+callers.
+
+\subsubsection{Role-based access control}
+
+Three roles are modelled on the \texttt{User} entity and enforced at the API boundary with dedicated
+DRF permission classes (\texttt{IsAdmin}, \texttt{IsManager}, \texttt{IsCashier}) in
+\url{accounts/interfaces/api/permissions.py}. User administration (list/create/update/deactivate)
+and the audit-log endpoint are restricted to administrators. The role model follows least privilege:
+cashiers transact, managers manage inventory and view reports, administrators manage users and
+configuration. Table~\ref{tab:rbac} states the matrix explicitly.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.44\textwidth}P{0.14\textwidth}P{0.16\textwidth}P{0.16\textwidth}@{}}
+\toprule
+\textbf{Capability} & \textbf{Cashier} & \textbf{Manager} & \textbf{Admin} \\
+\midrule
+Sign in, view own profile & Yes & Yes & Yes \\
+Ring up sales, take payments & Yes & Yes & Yes \\
+Open/close a shift, cash movement & Yes & Yes & Yes \\
+Refund or void a sale & No & Yes & Yes \\
+Adjust stock, manage products/categories & No & Yes & Yes \\
+Suppliers, purchase orders and invoices & No & Yes & Yes \\
+View dashboards and reports & No & Yes & Yes \\
+Manage users and roles & No & No & Yes \\
+Update business settings & Read & Read & Read/write \\
+View the audit log & No & No & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Role-based access control matrix.}
+\label{tab:rbac}
+\end{table}
+
+\subsubsection{Security controls}
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item \textnormal{Authentication flow.} Login posts credentials to
+  \texttt{/api/v1/accounts/login/}; the authentication use case verifies them and Django
+  establishes a server-side session. Failed or locked accounts receive \texttt{401}; successful
+  login clears the lockout counter. Authenticated requests use session authentication and the
+  \texttt{X-CSRFToken} header.
+  \item \textnormal{Password storage.} Passwords are never stored or logged in plain text. The
+  \texttt{PasswordHasher} port delegates to Django's password hasher (PBKDF2 by default), with
+  Django's standard password validators enabled.
+  \item \textnormal{Password setup and changes.} Administrators issue temporary passwords that must be
+  changed before other endpoints can be used. The change-password use case checks the current
+  password, enforces the password policy, updates the hash and records an audit entry.
+  \item \textnormal{Transport and browser hardening.} Production enforces HTTPS, secure session and
+  CSRF cookies, HSTS and proxy-aware HTTPS detection. Frame denial, content-type sniffing
+  protection and Django's output escaping provide browser-side hardening.
+  \item \textnormal{CSRF, CORS and cookies.} The axios client adds the CSRF token from the
+  \texttt{csrftoken} cookie. CORS and trusted CSRF origins are restricted to the configured
+  frontend; production routes requests through the same site to keep cookies first-party.
+  \item \textnormal{Idempotency.} Sale creation uses a client-generated \texttt{idempotency\_key};
+  retries return the original sale, with a database unique constraint as a backstop against
+  duplicates.
+  \item \textnormal{Audit trail.} An \texttt{AuditRecorder} and \texttt{AuditLogModel} capture who
+  changed what, when, with before/after snapshots. Administrators can review the most recent
+  entries through the audit-log endpoint and page.
+  \item \textnormal{Data integrity.} Database safeguards include the append-only stock ledger, a
+  non-negative stock constraint, foreign keys and deactivation instead of hard deletion.
+\end{enumerate}
+
+\subsubsection{Threat model summary}
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.36\textwidth}P{0.58\textwidth}@{}}
+\toprule
+\textbf{Threat} & \textbf{Mitigation} \\
+\midrule
+Credential brute force & Failed-attempt counting and 30-minute account lockout. \\
+Password disclosure & Hashed storage (PBKDF2); never logged; strong validators. \\
+Cross-site request forgery & CSRF middleware + \texttt{X-CSRFToken} header; trusted origins. \\
+Cross-site scripting & Framework escaping; \texttt{X-Content-Type-Options}; XSS filter; frame deny. \\
+Session hijacking over the wire & HTTPS enforcement, HSTS, Secure+HttpOnly cookies. \\
+Unauthorised data access (roles) & Role-based permission classes; least privilege. \\
+Duplicate/retry charges & Idempotency keys with unique DB constraint. \\
+Stock tampering / overselling & Append-only ledger; non-negative stock constraint; audit log. \\
+Secret leakage & Environment-based secrets; generated in production; no secrets in VCS. \\
+\bottomrule
+\end{tabular}
+\caption{Selected threats and mitigations.}
+\end{table}
+
+% ===========================================================================
+\subsection{Technology and Deployment}
+\subsubsection{Database Schema}
+\label{sec:schema}
+% ===========================================================================
+
+StockTill uses PostgreSQL with UUID primary keys. The schema is deliberately normalised around the
+domain model. Below is the logical structure; the physical definition is in each context's Django
+migrations.
+
+\begin{longtable}{@{}P{0.26\textwidth}P{0.68\textwidth}@{}}
+\toprule
+\textbf{Table} & \textbf{Key columns} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Table} & \textbf{Key columns} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\texttt{accounts\_user} & \texttt{id} (UUID PK), \texttt{email} (unique), \texttt{first\_name},
+\texttt{last\_name}, \texttt{role} (admin/manager/cashier), \texttt{is\_active},
+\texttt{is\_staff}, \texttt{failed\_login\_attempts}, \texttt{locked\_until}, \texttt{password},
+\texttt{created\_at}, \texttt{updated\_at}. Custom \texttt{AUTH\_USER\_MODEL}. \\[2pt]
+\texttt{accounts\_audit\_log} & \texttt{id} (UUID PK), \texttt{user\_id}, \texttt{action},
+\texttt{entity\_type}, \texttt{entity\_id}, \texttt{before} (JSON), \texttt{after} (JSON),
+\texttt{timestamp} (indexed). \\[2pt]
+\texttt{catalog\_category} & \texttt{id} (UUID PK), \texttt{name}, \texttt{description},
+\texttt{parent} (self-FK), \texttt{is\_active}, timestamps. \\[2pt]
+\texttt{catalog\_product} & \texttt{id} (UUID PK), \texttt{name}, \texttt{sku} (unique),
+\texttt{barcode} (unique), \texttt{category} (FK), \texttt{buying\_cost}, \texttt{selling\_price},
+\texttt{minimum\_stock\_level}, \texttt{image\_url}, \texttt{is\_active}, timestamps.
+Indexed on \texttt{(is\_active, name)} and \texttt{(category, is\_active)}. \\[2pt]
+\texttt{inventory\_stock\_movement} & Append-only ledger: \texttt{id} (UUID PK), \texttt{product\_id}
+(indexed), \texttt{quantity} (signed), \texttt{movement\_type} (opening/purchase/sale/refund\_return/
+adjustment\_in/adjustment\_out/write\_off), \texttt{reason}, \texttt{reference}, \texttt{unit\_cost},
+\texttt{user\_id}, \texttt{timestamp} (indexed), \texttt{notes}. \\[2pt]
+\texttt{inventory\_stock\_item} & Derived cache: \texttt{id} (UUID PK), \texttt{product\_id} (unique),
+\texttt{quantity\_on\_hand}, \texttt{reserved\_quantity}, \texttt{last\_movement\_id},
+\texttt{updated\_at}. \texttt{CHECK(quantity\_on\_hand >= 0)}. \\[2pt]
+\texttt{sales\_sale} & Aggregate root: \texttt{id} (UUID PK), \texttt{receipt\_number} (unique),
+\texttt{cashier\_id} (indexed), \texttt{shift\_id} (indexed, nullable), \texttt{status}
+(completed/partially\_refunded/refunded/voided), \texttt{subtotal}, \texttt{total\_discount},
+\texttt{total}, \texttt{notes}, \texttt{idempotency\_key} (unique), \texttt{created\_at} (indexed). \\[2pt]
+\texttt{sales\_sale\_line} & \texttt{id} (UUID PK), \texttt{sale} (FK, cascade), \texttt{product\_id},
+\texttt{product\_name} (price snapshot), \texttt{quantity}, \texttt{unit\_price}, \texttt{unit\_cost},
+\texttt{discount\_type}, \texttt{discount\_value}, \texttt{discount\_amount}. \\[2pt]
+\texttt{sales\_payment} & \texttt{id} (UUID PK), \texttt{sale} (FK, cascade), \texttt{method},
+\texttt{amount}, \texttt{tendered}, \texttt{change}, \texttt{reference}, \texttt{provider}. \\[2pt]
+\texttt{payments\_intent} & \texttt{id} (UUID PK), \texttt{tx\_ref} (unique), \texttt{idempotency\_key}
+(unique), \texttt{cashier\_id}, \texttt{shift\_id}, \texttt{method}, \texttt{network}, \texttt{phone},
+\texttt{amount}, \texttt{currency}, \texttt{status}, \texttt{provider}, \texttt{gateway\_reference},
+\texttt{sale\_id}, \texttt{sale\_payload}, timestamps. \\[2pt]
+\texttt{sales\_refund} & \texttt{id} (UUID PK), \texttt{sale} (FK, cascade), \texttt{line\_id},
+\texttt{quantity}, \texttt{amount}, \texttt{reason}, \texttt{restock}, \texttt{user\_id},
+\texttt{created\_at}. \\[2pt]
+\texttt{settings\_business} & Singleton config: \texttt{key} (PK), \texttt{business\_name},
+\texttt{address}, \texttt{phone}, \texttt{email}, \texttt{currency}, \texttt{receipt\_header},
+\texttt{receipt\_footer}, \texttt{cashier\_discount\_limit}, \texttt{tax\_rate}, \texttt{logo\_url},
+\texttt{updated\_at}. \\[2pt]
+\texttt{shifts\_shift} & \texttt{id} (UUID PK), \texttt{cashier\_id} (indexed), \texttt{status}
+(open/closed), \texttt{opening\_float}, \texttt{counted\_cash}, \texttt{notes}, \texttt{opened\_at}
+(indexed), \texttt{closed\_at}. \\[2pt]
+\texttt{shifts\_cash\_movement} & \texttt{id} (UUID PK), \texttt{shift} (FK, cascade),
+\texttt{type} (payout/cash\_in), \texttt{amount}, \texttt{reason}, \texttt{user\_id},
+\texttt{created\_at}. \\[2pt]
+\texttt{purchasing\_supplier} & \texttt{id} (UUID PK), \texttt{name} (indexed), \texttt{contact\_name},
+\texttt{email}, \texttt{phone}, \texttt{address}, \texttt{is\_active}, timestamps. \\[2pt]
+\texttt{purchasing\_purchase\_order} & \texttt{id} (UUID PK), \texttt{supplier} (FK, SET\_NULL),
+\texttt{supplier\_name}, \texttt{status} (draft/ordered/received/cancelled), \texttt{reference},
+\texttt{notes}, \texttt{total}, \texttt{created\_at} (indexed), \texttt{ordered\_at},
+\texttt{received\_at}. \\[2pt]
+\texttt{purchasing\_purchase\_order\_line} & \texttt{id} (UUID PK), \texttt{purchase\_order}
+(FK, cascade), \texttt{product\_id}, \texttt{product\_name}, \texttt{quantity}, \texttt{unit\_cost}. \\[2pt]
+\texttt{purchasing\_supplier\_invoice} & \texttt{id} (UUID PK), \texttt{supplier} (FK, SET\_NULL),
+\texttt{supplier\_name}, \texttt{invoice\_number}, \texttt{invoice\_date}, \texttt{due\_date},
+\texttt{purchase\_order} (FK), \texttt{status}, \texttt{amount\_paid}, \texttt{total}, \texttt{notes}.
+Unique on \texttt{(supplier, invoice\_number)}. \\[2pt]
+\texttt{purchasing\_supplier\_invoice\_line} & \texttt{id} (UUID PK), \texttt{invoice} (FK, cascade),
+\texttt{product\_id}, \texttt{product\_name}, \texttt{description}, \texttt{quantity},
+\texttt{unit\_cost}. \\[2pt]
+
+\bottomrule
+\caption{Core tables.}\\
+\end{longtable}
+
+% ===========================================================================
+\subsubsection{Technology Stack}
+\label{sec:stack}
+% ===========================================================================
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.22\textwidth}P{0.72\textwidth}@{}}
+\toprule
+\textbf{Area} & \textbf{Technologies} \\
+\midrule
+Backend language & Python 3.12 \\
+Backend framework & Django 5, Django REST Framework \\
+API schema/docs & drf-spectacular (OpenAPI, Swagger UI) \\
+Database & PostgreSQL 16; \texttt{dj-database-url}; psycopg 3 \\
+Auth and perms & Django sessions, DRF \texttt{SessionAuthentication}, custom permission classes \\
+Serving & Gunicorn, WhiteNoise (static files) \\
+Cross-origin & django-cors-headers \\
+Mobile money & MTN MoMo API and Airtel Money API, behind gateway adapters \\
+Observability & Sentry SDK \\
+Frontend & React 18, TypeScript, Vite \\
+State/server data & TanStack Query (React Query) and axios \\
+Forms & react-hook-form + zod (schema validation) \\
+Charts & Recharts \\
+Styling & Tailwind CSS \\
+Routing & React Router \\
+Backend testing & pytest, pytest-django, pytest-cov (plus factory\_boy, hypothesis provisioned) \\
+Frontend testing & Vitest; Playwright for end-to-end \\
+Quality gates & ruff (lint/format), mypy strict (domain/application), architecture tests, pytest (one \texttt{make} target) \\
+Containerisation & Docker, Docker Compose \\
+Deployment & Render (backend API + managed Postgres), Vercel (frontend SPA) \\
+\bottomrule
+\end{tabular}
+\caption{Technology choices.}
+\end{table}
+
+% ===========================================================================
+\subsubsection{Setup and Deployment}
+\label{sec:deploy}
+% ===========================================================================
+
+\paragraph{On-premise installation per shop}
+\label{sec:onprem}
+
+The on-premise deployment places the complete stack, including PostgreSQL, the Django API and the
+static frontend, on a small computer inside the shop and exposes it on the shop's local network.
+
+The procedure below installs one shop. It is repeated for every shop with different names, addresses
+and secrets.
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item \textnormal{Prepare and isolate the host.} Install Linux and Docker, restrict access to the shop
+  network, and use a shop-specific Compose project, directory and database.
+  \item \textnormal{Configure production settings.} Use a private \texttt{.env} file with unique
+  database credentials, secret key, allowed origins and administrator credentials; do not use
+  development defaults.
+  \item \textnormal{Deploy the application.} Start PostgreSQL, apply migrations, seed the administrator,
+  launch the services and verify the health endpoint.
+  \item \textnormal{Configure and secure the shop.} Set business and receipt details, then provide HTTPS
+  so browsers can safely install and use the PWA.
+  \item \textnormal{Install and verify.} Connect shop devices, install the app, test product setup,
+  sales, receipts and the dashboard, and confirm the installation remains isolated from other shops.
+  \item \textnormal{Maintain the installation.} Schedule and test backups, record the release and
+  per-shop settings, and apply updates after a fresh backup.
+\end{enumerate}
+
+Table~\ref{tab:onprem-values} lists the values that must differ for every shop.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.30\textwidth}P{0.64\textwidth}@{}}
+\toprule
+\textbf{Item} & \textbf{Per-shop value} \\
+\midrule
+Install directory & \texttt{/opt/stocktill/SHOP} \\
+Compose project & \texttt{stocktill-SHOP} \\
+Database & Unique database name, user and password \\
+\texttt{DJANGO\_SECRET\_KEY} & Fresh random value, never reused \\
+Allowed hosts and origins & The shop's LAN name or HTTPS origin \\
+Administrator & Unique email and password for that shop \\
+Frontend and API origin & The shop's own address, never another shop's \\
+PostgreSQL volume & Owned by that shop's Compose project \\
+Backup target & A shop-specific disk, directory or bucket \\
+Release tag & The version deployed at that shop \\
+\bottomrule
+\end{tabular}
+\caption{Values that must be unique for each on-premise shop installation.}
+\label{tab:onprem-values}
+\end{table}
+
+% ===========================================================================
+\subsection{Mobile Interface and User Experience}
+\subsubsection{User Interface and Experience}
+\label{sec:ui}
+% ===========================================================================
+
+The interface is a responsive, role-aware dashboard for recording sales, managing stock and reviewing
+business activity. It provides clear loading, empty and error states, and confirms destructive actions.
+
+\subsubsection{Information architecture and navigation}
+
+Navigation provides access to Dashboard, Sales, Catalog, Inventory, Purchasing, Shifts, Reports,
+Users, Settings and Audit Log. Available screens and actions depend on the signed-in user's role.
+
+\subsubsection{The cashier workflow}
+
+The cashier completes a sale through the following steps:
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Find products using the catalogue, search, barcode scanning or voice-assisted entry.
+  \item Review the suggested items, set quantities or discounts, and confirm the cart.
+  \item Choose a payment method and complete the charge; stock limits are enforced.
+  \item Receive the server-confirmed sale and receipt.
+\end{enumerate}
+
+\subsubsection{Back-office screens}
+
+Back-office workflows are grouped by business task:
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Maintain products, categories, stock levels and adjustments.
+  \item Manage suppliers, purchase orders and supplier invoices.
+  \item Review sales, process permitted refunds or voids, and reconcile shifts.
+  \item View reports and exports, manage users and settings, and review audit records.
+\end{enumerate}
+
+\subsubsection{Installability, Responsive Layout and Accessibility}
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Installability and offline support: StockTill is an installable Progressive Web App. If a
+  sale cannot be sent because the connection is unavailable, it is queued on the device and
+  synchronised when connectivity returns. Idempotency prevents duplicate sales; offline support is
+  focused on sales rather than potentially stale reads.
+  \item Responsive layout: the interface adapts to till, tablet and phone screens, keeping sales and
+  management tasks usable without pinch-zoom. Navigation, tables, forms and dialogs adjust to
+  narrower displays.
+  \item Accessible controls: forms use schema validation with field-level feedback. Controls have
+  clear labels, and destructive actions require confirmation.
+\end{enumerate}
+
+The following screenshot galleries illustrate key areas of the mobile application.
+
+\clearpage
+\subsubsection*{Authentication and mobile cashier workflow}
+\noindent
+\mobileshot{login.png}{Login screen with email and password.}\hfill
+\mobileshot{dashboard.png}{Mobile dashboard with daily sales and stock KPIs.}\hfill
+\mobileshot{pos-catalog.png}{Tappable product catalogue for faster sales.}\\[0.8em]
+\mobileshot{voice-entry.png}{Voice entry of product quantities.}\hfill
+\mobileshot{pos-cart.png}{Cart with quantities and discounts.}\hfill
+\mobileshot{receipt.png}{Completed sale and generated receipt.}
+
+\clearpage
+\subsubsection*{Inventory and sales operations}
+\noindent
+\mobileshot{catalog.png}{Product and category management.}\hfill
+\mobileshot{inventory.png}{Stock levels and low-stock status.}\hfill
+\mobileshot{stock-adjustment.png}{Stock adjustment recorded in the ledger.}\\[0.8em]
+\mobileshot{sales-list.png}{Sales history with filtering.}\hfill
+\mobileshot{partial-refund.png}{Partial refund and optional restock.}\hfill
+\mobileshot{offline-sale.png}{Sale queued safely while offline.}
+
+\clearpage
+\subsubsection*{Reporting and account control}
+\noindent
+\mobileshot{reports.png}{Mobile sales and inventory reports.}\hfill
+\mobileshot{dashboard-charts.png}{Sales, profit and stock charts.}\hfill
+\mobileshot{subscription-tiers.png}{Subscription tier and monthly billing options.}\\[0.8em]
+\mobileshot{users.png}{User and role management.}\hfill
+\mobileshot{subscription-billing.png}{Annual billing and two-month-free offer.}\hfill
+\mobileshot{audit-log.png}{Audit trail of important changes.}
+
+% ===========================================================================
+\clearpage
+\section{Income Model and Sustainability Plan}
+\label{sec:business-model}
+% ===========================================================================
+
+\subsection{Business Model}
+\subsubsection{Target Customers}
+\label{subsec:target-customers}
+
+The initial target market consists of small retail businesses and supermarkets that need a
+straightforward way to record stock, sales and cash. The application is designed for customers
+who depend on accurate daily records but may not have dedicated accounting staff or complex
+enterprise software.
+
+\begin{itemize}[leftmargin=1.8em]
+  \item \textnormal{Grocery shops:} Businesses selling food, drinks and household essentials.
+  \item \textnormal{Cosmetics shops:} Retailers selling beauty and personal-care products.
+  \item \textnormal{Stationery shops:} Businesses selling books, pens, paper and school supplies.
+  \item \textnormal{Phone-accessory shops:} Retailers selling chargers, earphones, cases and related
+  products.
+  \item \textnormal{Supermarkets:} Larger retail businesses handling many products, higher sales
+  volumes and multiple cashiers. Supermarkets are a major target customer because they require
+  stronger inventory control, faster sales entry and more detailed reporting.
+\end{itemize}
+
+\subsubsection{Value proposition}
+
+StockTill provides retailers with a mobile-first system for stock control, sales, cash reconciliation,
+purchasing and reporting. Customers pay a predictable subscription rather than a sales commission
+or per-transaction fee.
+
+\subsubsection{Customer segments and subscription tiers}
+
+Each customer receives its own managed database and business configuration. Monthly prices reflect
+the expected usage and support needs of each tier.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.21\textwidth}P{0.18\textwidth}P{0.53\textwidth}@{}}
+\toprule
+\textbf{Customer tier} & \textbf{Monthly charge} & \textbf{Typical customer} \\
+\midrule
+Small shop & UGX 10,000 & A small retail outlet with a limited catalogue and one or a few users. \\
+Medium or growing shop & UGX 15,000 & A larger shop with more products, staff and transaction activity. \\
+Supermarket & UGX 20,000 & A supermarket or high-volume retailer requiring a larger managed database
+and greater support capacity. \\
+\bottomrule
+\end{tabular}
+\caption{StockTill subscription tiers.}
+\end{table}
+
+\noindent
+Subscriptions include the agreed product, deployment, support and software updates; customer
+transaction data is not sold.
+
+\subsubsection{Annual billing}
+
+Customers may choose yearly billing and receive two months free. This is expressed as paying for
+ten months and receiving a roughly 17\% annual discount. Table~\ref{tab:annual-pricing} compares the
+monthly and annual charges.
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.28\textwidth}P{0.18\textwidth}P{0.22\textwidth}P{0.20\textwidth}@{}}
+\toprule
+\textbf{Customer tier} & \textbf{12 monthly payments} & \textbf{Yearly price} & \textbf{Saving} \\
+\midrule
+Small shop & UGX 120,000 & UGX 100,000 & UGX 20,000 \\
+Medium or growing shop & UGX 180,000 & UGX 150,000 & UGX 30,000 \\
+Supermarket & UGX 240,000 & UGX 200,000 & UGX 40,000 \\
+\bottomrule
+\end{tabular}
+\caption{Monthly comparison and annual billing discounts.}
+\label{tab:annual-pricing}
+\end{table}
+
+\subsubsection{Revenue and cost logic}
+
+Revenue depends on active subscriptions and billing choice. Recurring costs include hosting,
+database storage, backups, domains, support, maintenance and customer training; higher tiers are
+intended to cover greater infrastructure and support needs.
+
+\subsubsection{Illustrative Revenue Calculation}
+\label{subsec:revenue-calculation}
+
+Assume 50 customers: 30 small shops, 15 medium shops and 5 supermarkets. The resulting projections
+are:
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.25\textwidth}P{0.15\textwidth}P{0.25\textwidth}P{0.25\textwidth}@{}}
+\toprule
+\textbf{Tier} & \textbf{Shops} & \textbf{Monthly revenue} & \textbf{Annual billing total} \\
+\midrule
+Small & 30 & UGX 300,000 & UGX 3,000,000 \\
+Medium & 15 & UGX 225,000 & UGX 2,250,000 \\
+Supermarket & 5 & UGX 100,000 & UGX 1,000,000 \\
+\midrule
+Total & 50 & UGX 625,000 & UGX 6,250,000 \\
+\bottomrule
+\end{tabular}
+\caption{Illustrative revenue for a 50-customer portfolio.}
+\label{tab:revenue-example}
+\end{table}
+
+With monthly billing and no cancellations, the portfolio yields UGX 7,500,000 annually. Annual
+billing yields UGX 6,250,000 after the two-month discount, collected upfront.
+
+\subsubsection{Financial Viability}
+\label{subsec:financial-viability}
+
+For the 50-customer portfolio, monthly revenue is UGX 625,000. Assuming recurring costs of
+UGX 300,000 per month, the illustrative operating surplus is:
+\[
+625{,}000 - 300{,}000 = \text{UGX }325{,}000.
+\]
+
+The associated illustrative annual surplus is:
+\[
+325{,}000 \times 12 = \text{UGX }3{,}900{,}000.
+\]
+
+This is a planning estimate. Actual profitability depends on hosting, support, customer acquisition,
+staff time and payment collection costs.
+
+\subsubsection{Customer acquisition and retention}
+
+Customers can be acquired through demonstrations, shop-owner referrals, local business associations,
+Makerere University entrepreneurship programmes and direct visits to retail businesses. A trial or
+guided setup should demonstrate the stock, voice, sales and reporting workflow using the customer's
+actual product names.
+
+Retention depends on reliable operation, fast support, regular backups, staff training and incremental
+product improvements. Subscription access may include account setup, one administrator-training
+session and software updates. The customer relationship is maintained through renewal reminders,
+service notifications and clear procedures for local or cloud support.
+
+% ===========================================================================
+\subsection{Sustainability and Growth Plan}
+\label{sec:sustainability}
+% ===========================================================================
+
+\subsubsection{Clear Value Proposition}
+\label{subsec:sustainability-value}
+
+StockTill gives small retailers and supermarkets an affordable way to manage stock and sales in
+one mobile application. It replaces fragmented notebooks and memory-based calculations with
+organised product records, voice-assisted sales entry, inventory updates, cash reconciliation,
+receipts and business reports.
+
+The value is practical: fewer manual calculations, less time spent searching for products,
+immediate visibility of available stock and accurate daily sales records. The application remains
+useful with touch and manual entry, even where voice recognition or internet access is unreliable.
+This supports the promise: \emph{record, review and reconcile retail transactions faster, with a
+visible and auditable record}.
+
+\subsubsection{Attracting the First Customers}
+
+The first customers should be selected through direct engagement with nearby shopkeepers rather
+than high-cost advertising before the product is validated. The team will explain the problem,
+demonstrate the working prototype and invite selected shops to participate in a short trial using
+their own products and common sales examples.
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Identify grocery, cosmetics, stationery, phone-accessory and supermarket businesses.
+  \item Interview shopkeepers before development and during the prototype trial.
+  \item Demonstrate stock entry, voice-assisted sales, reporting and offline sale recovery.
+  \item Offer a limited trial in exchange for honest feedback.
+  \item Revise confusing screens or unreliable workflows before broad promotion.
+  \item Use successful customers as referrals and local demonstrations.
+\end{enumerate}
+
+Direct demonstrations and referrals keep marketing costs low and provide evidence that the
+application solves a real retail problem.
+
+\subsubsection{Customer Retention}
+
+Continued use depends on reliability, simplicity and visible usefulness during daily operations.
+Retention will be supported through basic staff training, clear instructions, responsive problem
+reporting, regular backups, renewal reminders and incremental product improvements.
+
+Customer feedback should guide improvements rather than being collected without action. Requests
+will be prioritised by frequency, operational importance and effect on stock or transaction
+accuracy. Verified needs will guide report and workflow improvements; features without evidence
+of demand will not be prioritised.
+
+\subsubsection{Growth Strategy}
+
+Growth will proceed through controlled stages:
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item \textnormal{Validate:} test the prototype with nearby shops and correct usability problems.
+  \item \textnormal{Acquire:} approach more shops through referrals and repeat demonstrations.
+  \item \textnormal{Retain:} provide training, support and reliable backups to encourage renewals.
+  \item \textnormal{Improve:} improve reports based on verified customer needs.
+  \item \textnormal{Expand:} introduce additional retail categories where the product fits.
+  \item \textnormal{Scale:} introduce tested backup or synchronisation options as the number of managed
+  databases grows.
+\end{enumerate}
+
+\subsubsection{Operational and Financial Sustainability}
+
+Subscription income should cover hosting, database use, backups, support, security updates and
+application maintenance. The tier structure prevents small shops from subsidising supermarket-scale
+activity, while annual billing improves cash collection and renewal retention. The project should
+track active subscriptions, renewals, monthly recurring revenue, hosting cost per customer and
+support time per customer.
+
+\subsubsection{Social and Environmental Sustainability}
+
+Digital receipts and organised stock records reduce dependence on repeated paper notebooks and
+handwritten stock sheets. Paper receipts may remain available because they are useful to customers
+and staff. Staff training and a simple interface improve organisational sustainability, while
+authentication and audit records support accountability.
+
+\subsubsection{Risk Mitigation Strategy}
+\label{subsec:risk-mitigation}
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.19\textwidth}P{0.31\textwidth}P{0.42\textwidth}@{}}
+\toprule
+\textbf{Risk} & \textbf{Possible effect} & \textbf{Mitigation strategy} \\
+\midrule
+Low customer adoption &
+Subscription income and shop participation may grow slowly. &
+Interview shopkeepers before development, demonstrate the prototype and revise features using
+verified feedback. Offer a limited trial and use demonstrations and referrals. \\
+Competition &
+Existing applications may offer similar basic features. &
+Focus on simplicity, voice-assisted entry, offline-first record keeping, local customer support
+and a clear value proposition. Improve continuously using evidence from real users. \\
+Voice-recognition errors &
+Incorrect products or quantities may be suggested. &
+Require review and confirmation, retain touch/manual/barcode alternatives and provide immediate
+correction. \\
+Poor or unavailable internet &
+Sales or account access may be interrupted. &
+Queue completed sales safely, replay them after connectivity returns and show pending status
+clearly. \\
+Data loss &
+Sales, stock or customer records may become unavailable. &
+Use transactional writes, daily backups, restoration tests and a documented recovery procedure. \\
+Unauthorised access &
+Staff may view or change records outside their role. &
+Use authentication, role-based permissions, password controls and audit records. \\
+\bottomrule
+\end{tabular}
+\caption{Key risks and mitigation strategies.}
+\end{table}
+
+\subsubsection{Growth Measures and Evaluation}
+
+Growth will be evaluated using customer count by tier, active and cancelled subscriptions,
+monthly recurring revenue, annual renewals, failed or duplicate sales, voice-recognition acceptance,
+average sale time and support requests. Feedback will determine whether a feature improves usability,
+reduces entry effort or protects stock and transaction accuracy.
+
+% ===========================================================================
+\clearpage
+\section{Limitations and Future Work}
+\label{sec:future}
+% ===========================================================================
+
+\subsection{Limitations}
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Voice entry is limited to English phrases for products in the shop catalogue; accents,
+  background noise and unfamiliar product names can reduce recognition accuracy.
+  \item Offline operation currently queues completed sales for later synchronisation. Product
+  lookup, stock updates, reporting and services that require a remote provider still need
+  connectivity.
+  \item Each on-premise shop requires separate setup. Cloud provisioning, automated onboarding and
+  subscription management remain future work.
+  \item Exploratory interviews around Kikumikumi provide formative, not nationally representative,
+  evidence. Usability and voice-recognition outcomes have not yet been established through broad or
+  long-term trials.
+\end{enumerate}
+
+\subsection{Future Work}
+
+Future development will focus on three priorities:
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item Subscription and licence management: develop a private vendor console to register shops,
+  record payments, issue signed licences and track renewals. Keeping the signing key and payment
+  records off shop installations will protect vendor operations while reducing manual licence
+  administration. Cash confirmation may remain manual in the first version.
+  \item Cloud deployment and onboarding: automate shop registration, provisioning, configuration,
+  backups and updates. Retaining a separate managed database for each shop will reduce setup effort
+  while preserving data isolation; migration from on-premise installations can be optional.
+  \item Local speech models and fuller offline operation: train or fine-tune compact models using
+  consented, representative shop vocabulary, then evaluate accuracy and device performance. Cashier
+  review and manual or barcode alternatives will remain in place. Local recognition and
+  synchronisation could extend offline use to product lookup, stock updates, shifts and reports,
+  while live mobile-money authorisation and cloud administration will still require connectivity
+  \cite{refafricaspeech}.
+\end{enumerate}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{00}
+
+\bibitem{refelevenlabs}
+R. Bellan, ``ElevenLabs CEO: Voice is the next interface for AI,'' \emph{TechCrunch},
+5-Feb-2026. [Online]. Available: https://techcrunch.com/2026/02/05/elevenlabs-ceo-voice-is-the-next-interface-for-ai/
+
+\bibitem{refgsma}
+GSM Association, \emph{The Mobile Economy Africa 2026}, 2026. [Online]. Available:
+https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-economy/africa/
+
+\bibitem{reffsd}
+Financial Sector Deepening Uganda, \emph{Uganda National Small Business Survey},
+Kampala, Uganda, 2015. [Online]. Available:
+https://fsduganda.or.ug/uganda-national-small-business-survey/
+
+\bibitem{refhci}
+B. Shneiderman, C. Plaisant, M. Cohen, S. Jacobs, and N. Elmqvist,
+\emph{Designing the User Interface: Strategies for Effective Human-Computer Interaction},
+6th ed. Boston, MA, USA: Pearson, 2016.
+
+\bibitem{refspeech}
+B. Shneiderman, ``The limits of speech recognition,'' \emph{Communications of the ACM},
+vol. 43, no. 9, pp. 63--65, Sep. 2000.
+
+\bibitem{refafricaspeech}
+S. H. Imam et al., ``Automatic Speech Recognition for African Low-Resource Languages:
+Challenges and Future Directions,'' in \emph{Proceedings of the Sixth Workshop on African
+Natural Language Processing (AfricaNLP 2025)}, Vienna, Austria, 2025, pp. 89--94,
+doi: 10.18653/v1/2025.africanlp-1.13. [Online]. Available:
+https://aclanthology.org/2025.africanlp-1.13/
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\titleformat{\section}{\normalfont\fontsize{19}{22}\selectfont\bfseries\raggedright}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{14}\selectfont\bfseries\raggedright}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\fontsize{12}{14}\selectfont\bfseries\raggedright}{\thesubsubsection}{0.8em}{}
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+\section{Shopkeeper Interview Questions}
+\label{app:interviews}
+% ===========================================================================
+
+The following questions guided discussions with shopkeepers about stock recording, sales entry and
+technology needs.
+
+\begin{enumerate}[label=\roman*.,leftmargin=1.8em]
+  \item What type of products does your shop sell?
+  \item How do you currently record sales?
+  \item How do you know the quantity of each product remaining in stock?
+  \item What difficulties do you experience when recording sales or checking stock?
+  \item How do you calculate daily sales and profit?
+  \item Do you use a smartphone to help manage your shop?
+  \item Would you find an application that works without constant internet access useful? Why?
+  \item Would typing, voice-assisted entry or both be more convenient for you?
+  \item Which features would be most useful to your shop?
+  \item Would you consider paying for setup, training or optional services? What price would be
+  affordable?
+\end{enumerate}
+
+% ===========================================================================
+\section{Domain Glossary}
+\label{app:glossary}
+% ===========================================================================
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{@{}P{0.26\textwidth}P{0.68\textwidth}@{}}
+\toprule
+\textbf{Term} & \textbf{Definition} \\
+\midrule
+Sale & A completed transaction with a receipt number, lines and payments. \\
+Sale Line & A product within a sale, with quantity, price snapshot and optional discount. \\
+Payment & A payment against a sale, by cash or mobile money. \\
+Mobile Money & A payment made through MTN MoMo or Airtel Money, tracked as a payment intent. \\
+Supplier Invoice & A supplier's bill, tracked from unpaid through partial or paid, or voided. \\
+Refund & A partial or full reversal of a sale, with reason and optional restock. \\
+Void & A full cancellation of a completed sale. \\
+Stock Movement & An append-only ledger entry recording a stock change. \\
+Stock Item & Cached on-hand quantity derived from the movement ledger. \\
+Money & Decimal-based value object (UGX), never float. \\
+Idempotency Key & Client-generated key preventing duplicate sale creation. \\
+Shift & A cashier's trading session at a till, with an opening float and reconciliation. \\
+Cash Movement & A manual drawer adjustment during a shift: a payout or a cash-in. \\
+Supplier & A vendor stock is purchased from. \\
+Purchase Order & A request to a supplier for products, tracked draft/ordered/received/cancelled. \\
+Unit of Work & Database transaction boundary. \\
+Port & Interface declared by a use case for cross-context communication. \\
+Adapter & Infrastructure implementation of a port. \\
+Use Case & One application operation, expressed as its own module, that orchestrates a workflow. \\
+Composition Root & The single place per context where concrete adapters are chosen and a use case is
+wired together. \\
+Query Class & A read-only reporting object that answers exactly one reporting question. \\
+Shop Day & The calendar day in \texttt{Africa/Kampala} used by every report and dashboard. \\
+Projection & A read model computed from the write model for reporting, never modified by it. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\end{document}
